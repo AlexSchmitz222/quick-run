@@ -1,6 +1,11 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// Overview search provider: shows Quick Run results in the normal Super search.
+// Overview search providers. GNOME shows at most 5 rows per list section, so
+// Quick Run registers one provider per section:
+//   main   – answers and commands (list, up to 10 rows)
+//   emoji  – emoji (grid, like the Characters app)
+//   apps   – only when not merged into GNOME's own app grid (grid)
+//   files  – files and folders (list)
 
 import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
@@ -8,52 +13,70 @@ import St from 'gi://St';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
+import {_} from './i18n.js';
+
 function emojiActor(emoji, size) {
     return new St.Label({
         text: emoji,
-        style: `font-size: ${Math.round(size * 0.8)}px; text-align: center;`,
+        style: `font-size: ${Math.round(size * 0.75)}px; text-align: center;`,
         width: size,
         height: size,
         y_align: Clutter.ActorAlign.CENTER,
     });
 }
 
+/** Stand-in for the app info GNOME uses to draw a list section's header. */
+function headerInfo(id, name, icon) {
+    return {
+        get_name: () => name(),
+        get_icon: () => icon,
+        get_id: () => id,
+        should_show: () => true,
+    };
+}
+
+export const SECTIONS = [
+    {key: 'main', grid: false, rows: 10},
+    {key: 'emoji', grid: true},
+    {key: 'apps', grid: true},
+    {key: 'files', grid: false, rows: 8},
+];
+
 export class QuickRunSearchProvider {
-    constructor(extension, engine, onHeaderClicked) {
+    /**
+     * @param {object} extension
+     * @param {object} engine
+     * @param {object} section - entry of SECTIONS
+     * @param {function(string)} openPopup - opens the popup with a query
+     */
+    constructor(extension, engine, section, openPopup) {
         this._engine = engine;
+        this._section = section;
         this._results = new Map();
-        this._onHeaderClicked = onHeaderClicked;
+        this._openPopup = openPopup;
 
-        this.id = extension.uuid;
+        this.id = section.key === 'main' ? extension.uuid : `${extension.uuid}-${section.key}`;
         this.isRemoteProvider = false;
-        this.canLaunchSearch = true; // clicking the header opens the popup
+        this.canLaunchSearch = !section.grid; // header click opens the popup
 
-        // GNOME renders providers with an appInfo as a list with a header.
-        // A minimal stand-in is enough for what the shell calls on it.
-        const icon = Gio.FileIcon.new(extension.dir.resolve_relative_path('icons/quickrun-symbolic.svg'));
-        this.appInfo = {
-            get_name: () => 'Quick Run',
-            get_icon: () => icon,
-            get_id: () => extension.uuid,
-            should_show: () => true,
-        };
+        // GNOME draws providers with an appInfo as a list with a header,
+        // providers without one as an icon grid.
+        if (section.key === 'main') {
+            const icon = Gio.FileIcon.new(extension.dir.resolve_relative_path('icons/quickrun-symbolic.svg'));
+            this.appInfo = headerInfo(this.id, () => 'Quick Run', icon);
+        } else if (section.key === 'files') {
+            this.appInfo = headerInfo(this.id, () => _('Files & folders'),
+                new Gio.ThemedIcon({name: 'system-file-manager'}));
+        }
     }
 
     async _search(terms, cancellable) {
-        const query = terms.join(' ');
-        const results = this._engine.query(query, 'search');
-        let extra = [];
-        try {
-            extra = await this._engine.queryAsync(query, 'search', cancellable, results);
-        } catch (e) {
-            if (!cancellable?.is_cancelled())
-                console.warn(`[Quick Run] async search: ${e.message}`);
-        }
-        const all = [...results, ...extra].sort((x, y) => y.score - x.score);
+        const all = await this._engine.searchAll(terms.join(' '), cancellable);
+        const mine = all.filter(r => (r.section ?? 'main') === this._section.key);
         this._results.clear();
-        for (const r of all)
+        for (const r of mine)
             this._results.set(r.id, r);
-        return all.map(r => r.id);
+        return mine.map(r => r.id);
     }
 
     getInitialResultSet(terms, cancellable) {
@@ -87,7 +110,7 @@ export class QuickRunSearchProvider {
             return;
         if (typeof r.fill === 'string') {
             // help entry: continue in the popup with the example prefix
-            this._onHeaderClicked?.(r.fill);
+            this._openPopup?.(r.fill);
             Main.overview.hide();
             return;
         }
@@ -98,6 +121,6 @@ export class QuickRunSearchProvider {
     }
 
     launchSearch(terms) {
-        this._onHeaderClicked?.(terms.join(' '));
+        this._openPopup?.(terms.join(' '));
     }
 }

@@ -21,6 +21,7 @@ import {parseFileQuery, unquote} from './fileQuery.js';
 import {FileSearch} from './files.js';
 import {_, N_, format, uiLanguage} from './i18n.js';
 import {EmojiStore} from './emojiCache.js';
+import {MoFile} from './moLookup.js';
 
 const TERMINALS = [
     // [binary, args before the command]
@@ -135,6 +136,9 @@ const SYSTEM_COMMANDS = [
 
 const HELP_WORDS = ['help', 'hilfe', '??'];
 
+// app names are searchable in these languages, whatever the UI language
+const SEARCH_LOCALES = ['de', 'de_DE', 'en', 'en_US', 'en_GB'];
+
 /** `"text"` → literal search; a missing closing quote is fine while typing. */
 function parseLiteral(q) {
     const m = /^"(.*?)"?$/s.exec(q);
@@ -169,10 +173,11 @@ export class Engine {
         const shellPrefix = this._settings.get_string('shell-prefix');
         const webPrefix = this._settings.get_string('web-prefix');
         const inSearch = context === 'search';
-        // With GNOME's own app search hidden, ours stands in for apps and system actions.
+        // With "bilingual GNOME app search" on, apps go into GNOME's own app grid
+        // (see appIds()), so they are not listed again here.
         const replacing = this._enabled('hide-gnome-apps');
         const wantApps = this._enabled('enable-apps') &&
-            (!inSearch || replacing || this._enabled('apps-in-search'));
+            (!inSearch || (!replacing && this._enabled('apps-in-search')));
         const wantSystem = this._enabled('enable-system') &&
             (!inSearch || replacing || this._enabled('system-in-search'));
 
@@ -359,6 +364,7 @@ export class Engine {
                 subtitle: `${name ? '' : `${_('Recently used')}  ·  `}${alt}${hint}`,
                 icon: 'face-smile-symbolic',
                 emoji: h.emoji,
+                section: 'emoji',
                 score: 100 - i * 0.1,
                 copy: h.emoji,
                 keepOverview: !paste, // pasting needs the target window focused
@@ -381,6 +387,41 @@ export class Engine {
             pasteClipboard();
             return GLib.SOURCE_REMOVE;
         });
+    }
+
+    /** Desktop ids of apps matching q in English or German, best first. */
+    appIds(query) {
+        const q = query.trim();
+        if (!q || !this._enabled('enable-apps'))
+            return [];
+        return this._appResults(q).map(r => r.id.replace(/^app:/, ''));
+    }
+
+    /**
+     * All results for the GNOME search (sync + async), shared by the search
+     * sections so each keystroke searches once.
+     */
+    searchAll(query, cancellable) {
+        if (this._lastSearch?.query === query)
+            return this._lastSearch.promise;
+        const promise = (async () => {
+            const results = this.query(query, 'search');
+            let extra = [];
+            try {
+                extra = await this.queryAsync(query, 'search', cancellable, results);
+            } catch (e) {
+                if (!cancellable?.is_cancelled())
+                    console.warn(`[Quick Run] async search: ${e.message}`);
+            }
+            return [...results, ...extra].sort((x, y) => y.score - x.score);
+        })();
+        this._lastSearch = {query, promise};
+        // a cancelled run must not be reused by the next keystroke
+        cancellable?.connect(() => {
+            if (this._lastSearch?.promise === promise)
+                this._lastSearch = null;
+        });
+        return promise;
     }
 
     _prefixed(q) {
@@ -565,6 +606,7 @@ export class Engine {
             subtitle: info?.get_description() ?? _('Application'),
             icon: app.get_icon() ?? 'application-x-executable-symbolic',
             score: 85 - Math.min(rank, 30),
+            section: 'apps',
             activate: () => app.activate(),
         };
     }
@@ -581,23 +623,33 @@ export class Engine {
         this._installedId ??= appSys.connect('installed-changed', () => {
             this._index = null;
         });
+        const KEYS = ['Name', 'GenericName', 'X-GNOME-FullName', 'Keywords'];
         const fields = [];
-        for (const key of ['Name', 'GenericName', 'X-GNOME-FullName', 'Keywords']) {
+        for (const key of KEYS) {
             fields.push(key);
-            for (const lang of ['de', 'de_DE', 'en', 'en_US', 'en_GB'])
+            for (const lang of SEARCH_LOCALES)
                 fields.push(`${key}[${lang}]`);
         }
+        const str = (info, key) => {
+            try {
+                return info.get_string?.(key) ?? null;
+            } catch {
+                return null;
+            }
+        };
+        const add = (words, v) => v?.split(';').forEach(w => w.trim() && words.add(w.trim()));
         this._index = appSys.get_installed()
             .filter(info => info.should_show())
             .map(info => {
                 const words = new Set([info.get_name(), info.get_display_name()]);
-                for (const f of fields) {
-                    let v = null;
-                    try {
-                        v = info.get_string?.(f);
-                    } catch {}
-                    if (v)
-                        v.split(';').forEach(w => w.trim() && words.add(w.trim()));
+                // translations inside the .desktop file (Flatpak, Snap, most upstream apps)
+                for (const f of fields)
+                    add(words, str(info, f));
+                // translations from language packs (Ubuntu strips them from .desktop files)
+                const domain = str(info, 'X-Ubuntu-Gettext-Domain') ?? str(info, 'X-GNOME-Gettext-Domain');
+                for (const catalog of domain ? this._appCatalogs(domain) : []) {
+                    for (const key of KEYS)
+                        add(words, catalog.lookup(str(info, key)));
                 }
                 const exe = info.get_executable?.();
                 if (exe)
@@ -605,6 +657,36 @@ export class Engine {
                 return {id: info.get_id(), terms: [...words].filter(Boolean).map(w => w.toLowerCase())};
             });
         return this._index;
+    }
+
+    /** German (and English) gettext catalogs of an app's translation domain. */
+    _appCatalogs(domain) {
+        this._catalogs ??= new Map();
+        if (!this._catalogs.has(domain)) {
+            const found = [];
+            for (const lang of ['de', 'en_GB', 'en']) {
+                for (const dir of ['/usr/share/locale-langpack', '/usr/share/locale']) {
+                    const path = `${dir}/${lang}/LC_MESSAGES/${domain}.mo`;
+                    if (!GLib.file_test(path, GLib.FileTest.EXISTS))
+                        continue;
+                    try {
+                        found.push(new MoFile(GLib.file_get_contents(path)[1]));
+                        break;
+                    } catch {}
+                }
+            }
+            this._catalogs.set(domain, found);
+        }
+        return this._catalogs.get(domain);
+    }
+
+    /** Builds the app index ahead of the first query (called when idle). */
+    warmUp() {
+        try {
+            this._appIndex();
+        } catch (e) {
+            console.warn(`[Quick Run] app index: ${e.message}`);
+        }
     }
 
     _appResults(q) {
@@ -654,6 +736,7 @@ export class Engine {
 
     destroy() {
         this._emoji = null;
+        this._catalogs = null;
         releaseVirtualKeyboard();
         if (this._installedId) {
             Shell.AppSystem.get_default().disconnect(this._installedId);

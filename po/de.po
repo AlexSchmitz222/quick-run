@@ -76,8 +76,62 @@ msgstr "Neu starten …"
 msgid "Power Off…"
 msgstr "Ausschalten …"
 
+msgid "Calculate"
+msgstr "Rechnen"
+
+msgid "Solve equations"
+msgstr "Gleichungen lösen"
+
+msgid "Convert units"
+msgstr "Einheiten umrechnen"
+
+msgid "Emoji"
+msgstr "Emoji"
+
+msgid "recently used"
+msgstr "zuletzt benutzt"
+
+msgid "Base64"
+msgstr "Base64"
+
+msgid "Start apps"
+msgstr "Apps starten"
+
+msgid "System commands"
+msgstr "Systembefehle"
+
+msgid "Find files"
+msgstr "Dateien finden"
+
+msgid "Find folders"
+msgstr "Ordner finden"
+
+msgid "Browse a path"
+msgstr "Pfad durchsuchen"
+
+msgid "~/Doc → Tab completes · /usr/share"
+msgstr "~/Doc → Tab vervollständigt · /usr/share"
+
+msgid "Run a shell command"
+msgstr "Shell-Befehl ausführen"
+
+msgid "Search the web"
+msgstr "Im Web suchen"
+
+msgid "Search literally"
+msgstr "Wörtlich suchen"
+
+msgid "\"2+2\" → no calculation, exact names, exact-phrase web search"
+msgstr "\"2+2\" → nicht rechnen, exakte Namen, Websuche nach exakter Wortfolge"
+
+msgid "Enter to insert"
+msgstr "Enter zum Einfügen"
+
 msgid "Enter to copy"
 msgstr "Enter zum Kopieren"
+
+msgid "Recently used"
+msgstr "Zuletzt benutzt"
 
 msgid "Equation"
 msgstr "Gleichung"
@@ -120,6 +174,39 @@ msgstr "Systembefehl"
 
 msgid "Application"
 msgstr "Anwendung"
+
+msgid "Folder"
+msgstr "Ordner"
+
+msgid "File"
+msgstr "Datei"
+
+msgid "Open folder"
+msgstr "Ordner öffnen"
+
+msgid "Calculate, apps, files, :emoji …   “help” lists everything"
+msgstr "Rechnen, Apps, Dateien, :Emoji …   „hilfe“ zeigt alles"
+
+msgid "↵ Use"
+msgstr "↵ Übernehmen"
+
+msgid "↵ Run"
+msgstr "↵ Ausführen"
+
+msgid "Tab Complete"
+msgstr "Tab Vervollständigen"
+
+msgid "Ctrl+↵ Show in folder"
+msgstr "Strg+↵ Im Ordner zeigen"
+
+msgid "Ctrl+C Copy"
+msgstr "Strg+C Kopieren"
+
+msgid "Esc Close"
+msgstr "Esc Schließen"
+
+msgid "Files & folders"
+msgstr "Dateien & Ordner"
 
 msgid "Length"
 msgstr "Länge"
@@ -208,11 +295,17 @@ msgstr "Rechner & Gleichungen"
 msgid "Unit conversion"
 msgstr "Einheiten umrechnen"
 
-msgid "Base64"
-msgstr "Base64"
-
 msgid "“b64 text” encodes, “b64d …” decodes, Base64 strings are detected automatically"
 msgstr "„b64 Text“ kodiert, „b64d …“ dekodiert, Base64-Zeichenketten werden automatisch erkannt"
+
+msgid "“:fire” or “:feuer” finds 🔥, “:” alone shows recently used ones. Names in English and German"
+msgstr "„:feuer“ oder „:fire“ findet 🔥, „:“ allein zeigt die zuletzt benutzten. Namen auf Deutsch und Englisch"
+
+msgid "Insert emoji directly"
+msgstr "Emoji direkt einfügen"
+
+msgid "Pastes into the window you were typing in instead of only copying (Ctrl+V, or Ctrl+Shift+V in terminals)"
+msgstr "Fügt es in das Fenster ein, in dem du gerade getippt hast, statt es nur zu kopieren (Strg+V, in Terminals Strg+Umschalt+V)"
 
 msgid "Apps"
 msgstr "Apps"
@@ -220,14 +313,11 @@ msgstr "Apps"
 msgid "Names and keywords in English and German"
 msgstr "Namen und Schlüsselwörter auf Deutsch und Englisch"
 
-msgid "Apps in the GNOME search too"
-msgstr "Apps auch in der GNOME-Suche"
+msgid "Separate app section in the GNOME search"
+msgstr "Eigener App-Abschnitt in der GNOME-Suche"
 
-msgid "Off by default because GNOME already lists apps there; turn on for German and English names regardless of the system language"
-msgstr "Standardmäßig aus, weil GNOME dort schon Apps anzeigt; einschalten für deutsche und englische Namen unabhängig von der Systemsprache"
-
-msgid "System commands"
-msgstr "Systembefehle"
+msgid "Only used when “Bilingual GNOME app search” is off"
+msgstr "Nur aktiv, wenn „Zweisprachige GNOME-App-Suche“ aus ist"
 
 msgid "Lock, suspend, log out, restart, power off (e.g. “shutdown” or “ausschalten”)"
 msgstr "Sperren, Bereitschaft, Abmelden, Neustart, Ausschalten (z. B. „shutdown“ oder „ausschalten“)"
@@ -262,54 +352,6 @@ msgstr "Wörtliche Suche"
 msgid "Put text in \"double quotes\" to search for it literally: no calculator, conversion or detection, apps only by exact name, exact-phrase web search."
 msgstr "Text in \"doppelte Anführungszeichen\" setzen, um wörtlich danach zu suchen: kein Rechner, keine Umrechnung oder Erkennung, Apps nur nach exaktem Namen, Websuche nach exakter Wortfolge."
 
-msgid "Details"
-msgstr "Details"
-
-msgid "Search engine"
-msgstr "Suchmaschine"
-
-msgid "Custom URL"
-msgstr "Eigene URL"
-
-msgid "Search URL (%s = search term)"
-msgstr "Such-URL (%s = Suchbegriff)"
-
-msgid "Prefix for shell commands"
-msgstr "Präfix für Shell-Befehle"
-
-msgid "Prefix for web search"
-msgstr "Präfix für Websuche"
-
-msgid "Terminal (empty = automatic, e.g. ptyxis, kgx, kitty)"
-msgstr "Terminal (leer = automatisch, z. B. ptyxis, kgx, kitty)"
-
-msgid "Folder"
-msgstr "Ordner"
-
-msgid "File"
-msgstr "Datei"
-
-msgid "Open folder"
-msgstr "Ordner öffnen"
-
-msgid "↵ Run"
-msgstr "↵ Ausführen"
-
-msgid "Tab Complete"
-msgstr "Tab Vervollständigen"
-
-msgid "Ctrl+↵ Show in folder"
-msgstr "Strg+↵ Im Ordner zeigen"
-
-msgid "Ctrl+C Copy"
-msgstr "Strg+C Kopieren"
-
-msgid "Esc Close"
-msgstr "Esc Schließen"
-
-msgid "Files & folders"
-msgstr "Dateien & Ordner"
-
 msgid "Uses the GNOME search index (LocalSearch), the same one Files uses. “file …”/“datei …” finds files, “folder …”/“ordner …” folders, “~/” or “/” browses a path (Tab completes, Ctrl+Enter shows the item in its folder)."
 msgstr "Nutzt den GNOME-Suchindex (LocalSearch), denselben wie die Dateien-App. „datei …“/„file …“ findet Dateien, „ordner …“/„folder …“ Ordner, „~/“ oder „/“ durchsucht einen Pfad (Tab vervollständigt, Strg+Enter zeigt das Element im Ordner)."
 
@@ -340,11 +382,11 @@ msgstr "GNOMEs eigene Suchergebnisse"
 msgid "Switch off what Quick Run already covers. These are system settings (the same as Settings → Search) and stay as set after Quick Run is disabled."
 msgstr "Schalte ab, was Quick Run schon abdeckt. Das sind Systemeinstellungen (wie unter Einstellungen → Suche) und bleiben so, auch wenn Quick Run deaktiviert wird."
 
-msgid "GNOME app results"
-msgstr "GNOME-App-Ergebnisse"
+msgid "Bilingual GNOME app search"
+msgstr "Zweisprachige GNOME-App-Suche"
 
-msgid "Built in, not switchable in GNOME. When off, Quick Run shows apps and system actions in English and German instead, as long as it is enabled and shown in the GNOME search."
-msgstr "Fest eingebaut, in GNOME nicht abschaltbar. Wenn aus, zeigt Quick Run stattdessen Apps und Systemaktionen auf Deutsch und Englisch – solange Quick Run aktiv ist und in der GNOME-Suche erscheint."
+msgid "GNOME’s app grid also finds apps by their English and German names (e.g. “einstellungen” and “settings”). GNOME’s own system actions are replaced by Quick Run’s bilingual ones."
+msgstr "GNOMEs App-Raster findet Apps auch über ihre deutschen und englischen Namen (z. B. „einstellungen“ und „settings“). GNOMEs eigene Systemaktionen werden durch die zweisprachigen von Quick Run ersetzt."
 
 msgid "External search providers"
 msgstr "Externe Suchanbieter"
@@ -358,68 +400,27 @@ msgstr "Quick Run rechnet auch"
 msgid "Quick Run finds files and folders too"
 msgstr "Quick Run findet auch Dateien und Ordner"
 
-msgid "Enter to insert"
-msgstr "Enter zum Einfügen"
+msgid "Details"
+msgstr "Details"
 
-msgid "Recently used"
-msgstr "Zuletzt benutzt"
+msgid "Search engine"
+msgstr "Suchmaschine"
 
-msgid "Emoji"
-msgstr "Emoji"
+msgid "Custom URL"
+msgstr "Eigene URL"
 
-msgid "“:fire” or “:feuer” finds 🔥, “:” alone shows recently used ones. Names in English and German"
-msgstr "„:feuer“ oder „:fire“ findet 🔥, „:“ allein zeigt die zuletzt benutzten. Namen auf Deutsch und Englisch"
+msgid "Search URL (%s = search term)"
+msgstr "Such-URL (%s = Suchbegriff)"
 
-msgid "Insert emoji directly"
-msgstr "Emoji direkt einfügen"
+msgid "Prefix for shell commands"
+msgstr "Präfix für Shell-Befehle"
 
-msgid "Pastes into the window you were typing in instead of only copying (Ctrl+V, or Ctrl+Shift+V in terminals)"
-msgstr "Fügt es in das Fenster ein, in dem du gerade getippt hast, statt es nur zu kopieren (Strg+V, in Terminals Strg+Umschalt+V)"
+msgid "Prefix for web search"
+msgstr "Präfix für Websuche"
 
 msgid "Prefix for emoji search"
 msgstr "Präfix für die Emoji-Suche"
 
-msgid "Calculate"
-msgstr "Rechnen"
+msgid "Terminal (empty = automatic, e.g. ptyxis, kgx, kitty)"
+msgstr "Terminal (leer = automatisch, z. B. ptyxis, kgx, kitty)"
 
-msgid "Solve equations"
-msgstr "Gleichungen lösen"
-
-msgid "Convert units"
-msgstr "Einheiten umrechnen"
-
-msgid "recently used"
-msgstr "zuletzt benutzt"
-
-msgid "Start apps"
-msgstr "Apps starten"
-
-msgid "Find files"
-msgstr "Dateien finden"
-
-msgid "Find folders"
-msgstr "Ordner finden"
-
-msgid "Browse a path"
-msgstr "Pfad durchsuchen"
-
-msgid "~/Doc → Tab completes · /usr/share"
-msgstr "~/Doc → Tab vervollständigt · /usr/share"
-
-msgid "Run a shell command"
-msgstr "Shell-Befehl ausführen"
-
-msgid "Search the web"
-msgstr "Im Web suchen"
-
-msgid "Search literally"
-msgstr "Wörtlich suchen"
-
-msgid "\"2+2\" → no calculation, exact names, exact-phrase web search"
-msgstr "\"2+2\" → nicht rechnen, exakte Namen, Websuche nach exakter Wortfolge"
-
-msgid "Calculate, apps, files, :emoji …   “help” lists everything"
-msgstr "Rechnen, Apps, Dateien, :Emoji …   „hilfe“ zeigt alles"
-
-msgid "↵ Use"
-msgstr "↵ Übernehmen"

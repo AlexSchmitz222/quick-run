@@ -43,7 +43,7 @@
       <summary>Show matching files and folders in the popup without a prefix</summary>
     </key>
     <key name="files-in-search" type="b">
-      <default>false</default>
+      <default>true</default>
       <summary>Show files and folders without a prefix in the GNOME search too</summary>
     </key>
     <key name="files-show-hidden" type="b">
@@ -52,7 +52,7 @@
     </key>
     <key name="hide-gnome-apps" type="b">
       <default>false</default>
-      <summary>Hide GNOME's built-in app results in the search (Quick Run's appear instead)</summary>
+      <summary>Bilingual app search in GNOME's own app results (key name kept for compatibility)</summary>
     </key>
     <key name="enable-emoji" type="b"><default>true</default><summary>Emoji search</summary></key>
     <key name="emoji-prefix" type="s"><default>':'</default><summary>Prefix for emoji search</summary></key>

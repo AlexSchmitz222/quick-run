@@ -2,6 +2,7 @@
 //
 // Run: gjs -m tests/test-files.js   (uses the real LocalSearch index if available)
 import GLib from 'gi://GLib';
+import {MoFile} from '../quickrun@alexschmitz222.github.io/lib/moLookup.js';
 import {buildSparql, parseFileQuery, parseSparqlOutput, isNoise, rankScore, splitPath, uriToPath, displayPath}
     from '../quickrun@alexschmitz222.github.io/lib/fileQuery.js';
 
@@ -59,5 +60,14 @@ if (tiny) {
         'org.freedesktop.LocalSearch3', buildSparql(GLib.path_get_basename(docs), 'folders')], null, 0, null)[1]));
     check('Index: Ordner gefunden', docRows.some(x => uriToPath(x.uri) === docs && x.isDir), true);
     check('Index: Git-Repo ignoriert (erwartet)', rows.some(x => uriToPath(x.uri) === repo), false);
+}
+// German app names from Ubuntu language packs (.desktop files carry none)
+const mo = ['/usr/share/locale-langpack/de/LC_MESSAGES/gnome-control-center-2.0.mo',
+    '/usr/share/locale/de/LC_MESSAGES/gnome-control-center-2.0.mo'].find(p => GLib.file_test(p, GLib.FileTest.EXISTS));
+if (mo) {
+    const cat = new MoFile(GLib.file_get_contents(mo)[1]);
+    check('mo: Settings → Einstellungen', cat.lookup('Settings'), 'Einstellungen');
+    check('mo: unbekannt → null', cat.lookup('zzz-not-there'), null);
+    check('mo: leer → null', cat.lookup(''), null);
 }
 print(fail ? `\n${fail} Fehler` : '\nAlles ok');

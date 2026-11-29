@@ -27,8 +27,10 @@ language: `shutdown` and `ausschalten`, `settings` and `einstellungen`, `:fire` 
 - **Web** – `? search terms` or an address like `github.com`
 - **Literal search** – `"2+2"` turns off all interpretation
 - **Help** – `hilfe`, `help` or `??` lists everything with examples
-- **GNOME's own results** – switch off GNOME's search providers that Quick Run already
-  covers, and optionally replace GNOME's app results with Quick Run's bilingual ones
+- **GNOME search integration** – own sections for answers (up to 10 rows), emoji (grid)
+  and files; GNOME's app grid also finds apps by their German and English names, even when
+  the shell runs in another language (names are read from the language packs)
+- **GNOME's own results** – switch off GNOME's search providers that Quick Run already covers
 - **Translations**: English, German – follows the system language or can be set per extension
 
 ## Installation
@@ -119,15 +121,16 @@ File search only reads the GNOME search index and the file system.
 - **LocalSearch skips folders containing `.git`**. Quick Run therefore scans folders up to
   depth 4 below your home directory in addition; files inside git repositories are not
   found unless you browse to them with `~/…`.
-- **Hiding GNOME's app results** works by making GNOME's built-in app provider return no
-  results while Quick Run is enabled (GNOME offers no setting for this).
+- **Bilingual app search in GNOME's app grid** extends GNOME's built-in app provider while
+  Quick Run is enabled (GNOME offers no hook for this). German app names come from the
+  `.desktop` files or, on Ubuntu, from the language packs (`language-pack-gnome-de`).
+- **Other extensions** can add their own search results (on Ubuntu: *Web Search Provider*,
+  *Snapd Search Provider*); Quick Run cannot switch those off – disable the extensions.
 - **Inserting emoji** presses <kbd>Ctrl</kbd>+<kbd>V</kbd> (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd>
   in terminals) via a virtual keyboard; apps with other paste shortcuts get nothing pasted,
   the emoji is still in the clipboard.
 - **Emoji names** come from ibus (`/usr/share/ibus/dicts/emoji-{en,de}.dict`); without
   them emoji search is unavailable.
-- **App names in German** come from the apps' `.desktop` files; apps without German
-  translations are found by their English names only.
 
 ## Translating
 
@@ -153,7 +156,7 @@ quickrun@alexschmitz222.github.io/
   prefs.js            preferences window (libadwaita)
   lib/engine.js       turns a query into results, shared by popup and search provider
   lib/popup.js        the popup
-  lib/searchProvider.js  GNOME search integration
+  lib/searchProvider.js  GNOME search sections
   lib/files.js        file/folder search (LocalSearch, find, path browsing)
   lib/emojiCache.js   loads the emoji index, builds the cache in a background process
   lib/emojiBuild.js   cache builder (run as `gjs -m`)
@@ -162,6 +165,7 @@ quickrun@alexschmitz222.github.io/
   lib/codec.js        Base64                                  │ pure modules,
   lib/fileQuery.js    file query parsing, SPARQL, ranking     │ testable with gjs -m
   lib/emoji.js        ibus emoji dictionaries, emoji search   │
+  lib/moLookup.js     single lookups in gettext .mo files     │
   lib/i18n.js         gettext helpers                         ┘
   lib/language.js     language setting (system or override)
   schemas/            GSettings schema

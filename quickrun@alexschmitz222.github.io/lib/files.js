@@ -83,6 +83,7 @@ export function fileResult(path, isDir, score, {completion = null} = {}) {
         activate: () => launchUri(uri),
         activateAlt: () => showInFolder(uri),
         completion, // popup: Tab puts this into the entry
+        section: 'files',
         copy: path,
     };
 }

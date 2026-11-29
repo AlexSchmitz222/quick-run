@@ -131,9 +131,8 @@ export default class QuickRunPrefs extends ExtensionPreferences {
               '(Ctrl+V, or Ctrl+Shift+V in terminals)'));
         settings.bind('enable-emoji', paste, 'sensitive', Gio.SettingsBindFlags.GET);
         sw('enable-apps', _('Apps'), _('Names and keywords in English and German'));
-        const appsSearch = sw('apps-in-search', _('Apps in the GNOME search too'),
-            _('Off by default because GNOME already lists apps there; ' +
-              'turn on for German and English names regardless of the system language'));
+        const appsSearch = sw('apps-in-search', _('Separate app section in the GNOME search'),
+            _('Only used when “Bilingual GNOME app search” is off'));
         settings.bind('enable-apps', appsSearch, 'sensitive', Gio.SettingsBindFlags.GET);
         sw('enable-system', _('System commands'),
             _('Lock, suspend, log out, restart, power off (e.g. “shutdown” or “ausschalten”)'));
@@ -186,15 +185,14 @@ export default class QuickRunPrefs extends ExtensionPreferences {
                 '(the same as Settings → Search) and stay as set after Quick Run is disabled.'),
         });
 
-        const hide = makeRow(Adw.SwitchRow, {
-            title: _('GNOME app results'),
-            subtitle: _('Built in, not switchable in GNOME. When off, Quick Run shows apps and ' +
-                'system actions in English and German instead, as long as it is enabled ' +
-                'and shown in the GNOME search.'),
+        const merge = makeRow(Adw.SwitchRow, {
+            title: _('Bilingual GNOME app search'),
+            subtitle: _('GNOME’s app grid also finds apps by their English and German names ' +
+                '(e.g. “einstellungen” and “settings”). GNOME’s own system actions are replaced ' +
+                'by Quick Run’s bilingual ones.'),
         });
-        settings.bind('hide-gnome-apps', hide, 'active',
-            Gio.SettingsBindFlags.DEFAULT | Gio.SettingsBindFlags.INVERT_BOOLEAN);
-        group.add(hide);
+        settings.bind('hide-gnome-apps', merge, 'active', Gio.SettingsBindFlags.DEFAULT);
+        group.add(merge);
 
         const sp = new Gio.Settings({schema_id: 'org.gnome.desktop.search-providers'});
         for (const prov of this._searchProviders()) {

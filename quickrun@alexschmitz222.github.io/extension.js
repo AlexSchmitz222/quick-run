@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
 import Gio from 'gi://Gio';
+import GLib from 'gi://GLib';
 import Meta from 'gi://Meta';
 import Shell from 'gi://Shell';
 
@@ -11,7 +12,7 @@ import {Engine} from './lib/engine.js';
 import {setTranslator} from './lib/i18n.js';
 import {applyLanguage} from './lib/language.js';
 import {QuickRunPopup} from './lib/popup.js';
-import {QuickRunSearchProvider} from './lib/searchProvider.js';
+import {QuickRunSearchProvider, SECTIONS} from './lib/searchProvider.js';
 
 const WM_SCHEMA = 'org.gnome.desktop.wm.keybindings';
 const WM_KEY = 'activate-window-menu';
@@ -22,7 +23,7 @@ export default class QuickRunExtension extends Extension {
         applyLanguage(this, this._settings.get_string('language'));
         this._engine = new Engine(this._settings, this.path);
         this._popup = null;
-        this._provider = null;
+        this._providers = null;
         this._keybound = false;
 
         this._settingsIds = [
@@ -37,9 +38,19 @@ export default class QuickRunExtension extends Extension {
         ];
         this._restoreWmBindings(); // in case the shell crashed last time
         this._apply();
+        // build the bilingual app index before the first search
+        this._warmUpId = GLib.idle_add(GLib.PRIORITY_LOW, () => {
+            this._warmUpId = 0;
+            this._engine?.warmUp();
+            return GLib.SOURCE_REMOVE;
+        });
     }
 
     disable() {
+        if (this._warmUpId) {
+            GLib.source_remove(this._warmUpId);
+            this._warmUpId = 0;
+        }
         this._settingsIds?.forEach(id => this._settings.disconnect(id));
         this._settingsIds = null;
         this._restoreGnomeApps();
@@ -67,9 +78,9 @@ export default class QuickRunExtension extends Extension {
         else
             this._removeProvider();
 
-        // Only hide GNOME's app results while ours are shown in their place.
+        // Only touch GNOME's app results while Quick Run is in the search.
         if (wantSearch && this._settings.get_boolean('hide-gnome-apps'))
-            this._hideGnomeApps();
+            this._mergeGnomeApps();
         else
             this._restoreGnomeApps();
 
@@ -85,62 +96,93 @@ export default class QuickRunExtension extends Extension {
     // ------------------------------------------------------- search provider
 
     _addProvider() {
-        if (this._provider)
+        if (this._providers)
             return;
-        this._provider = new QuickRunSearchProvider(this, this._engine,
-            text => this._openPopupFromOverview(text));
         const controller = Main.overview.searchController;
-        controller.addProvider(this._provider);
+        const view = controller._searchResults;
+        this._providers = SECTIONS.map(section => {
+            const provider = new QuickRunSearchProvider(this, this._engine, section,
+                text => this._openPopupFromOverview(text));
+            controller.addProvider(provider);
+            return provider;
+        });
 
-        // Put our section at the top, so "Enter" picks the calculator result.
+        // Order: Quick Run answers first (so Enter picks a calculation), emoji next,
+        // GNOME's apps, then our apps (if separate) and files.
         try {
-            const view = controller._searchResults;
             const list = view._providers;
-            list.splice(list.indexOf(this._provider), 1);
-            list.unshift(this._provider);
-            const display = this._provider.display;
-            display.get_parent().set_child_at_index(display, 0);
-            // The header's launch animation looks up a real app; we have none.
-            if (display.providerInfo)
-                display.providerInfo.animateLaunch = () => {};
+            const content = this._providers[0].display.get_parent();
+            const [main, emoji, apps, files] = this._providers;
+            const place = (provider, index) => {
+                list.splice(list.indexOf(provider), 1);
+                list.splice(index, 0, provider);
+                content.set_child_at_index(provider.display, index);
+            };
+            place(main, 0);
+            place(emoji, 1);
+            const gnomeApps = list.findIndex(p => p.id === 'applications');
+            place(apps, gnomeApps + 1);
+            place(files, gnomeApps + 2);
+            for (const provider of this._providers) {
+                const display = provider.display;
+                // the header's launch animation looks up a real app; we have none
+                if (display.providerInfo)
+                    display.providerInfo.animateLaunch = () => {};
+                // GNOME shows 5 rows per list section; ours may use more
+                const section = SECTIONS.find(s => provider.id.endsWith(s.key)) ?? SECTIONS[0];
+                if (section.rows)
+                    display._getMaxDisplayedResults = () => section.rows;
+            }
         } catch (e) {
-            console.warn(`[Quick Run] could not reorder search provider: ${e.message}`);
+            console.warn(`[Quick Run] could not arrange search sections: ${e.message}`);
         }
     }
 
-    // GNOME's built-in app search (apps + system actions) has no off switch.
-    // Instead of unregistering it (which destroys its UI), make it return
-    // nothing while Quick Run's bilingual app results stand in.
-    _hideGnomeApps() {
+    // GNOME's built-in app search only knows the shell language. Its results are
+    // extended with Quick Run's English/German matches, so they appear in GNOME's
+    // own app grid. GNOME's system actions are dropped while Quick Run lists its
+    // bilingual ones (otherwise "Power Off" would show twice).
+    _mergeGnomeApps() {
         if (this._gnomeApps)
             return;
         const provider = Main.overview.searchController._searchResults?._providers
             ?.find(p => p.id === 'applications');
         if (!provider)
             return;
-        this._gnomeApps = {
-            provider,
-            initial: provider.getInitialResultSet,
-            sub: provider.getSubsearchResultSet,
+        const ownProperty = Object.prototype.hasOwnProperty.call(provider, 'getInitialResultSet');
+        const original = provider.getInitialResultSet;
+        const appSys = Shell.AppSystem.get_default();
+        provider.getInitialResultSet = async (terms, cancellable) => {
+            let ids = await original.call(provider, terms, cancellable);
+            try {
+                if (this._settings.get_boolean('enable-system') && this._settings.get_boolean('system-in-search'))
+                    ids = ids.filter(id => appSys.lookup_app(id));
+                ids = [...new Set([...ids, ...this._engine.appIds(terms.join(' '))])];
+            } catch (e) {
+                console.warn(`[Quick Run] app merge: ${e.message}`);
+            }
+            return ids;
         };
-        provider.getInitialResultSet = () => Promise.resolve([]);
-        provider.getSubsearchResultSet = () => Promise.resolve([]);
+        this._gnomeApps = {provider, original, ownProperty};
     }
 
     _restoreGnomeApps() {
         if (!this._gnomeApps)
             return;
-        const {provider, initial, sub} = this._gnomeApps;
-        provider.getInitialResultSet = initial;
-        provider.getSubsearchResultSet = sub;
+        const {provider, original, ownProperty} = this._gnomeApps;
+        if (ownProperty)
+            provider.getInitialResultSet = original;
+        else
+            delete provider.getInitialResultSet;
         this._gnomeApps = null;
     }
 
     _removeProvider() {
-        if (!this._provider)
+        if (!this._providers)
             return;
-        Main.overview.searchController.removeProvider(this._provider);
-        this._provider = null;
+        for (const provider of this._providers)
+            Main.overview.searchController.removeProvider(provider);
+        this._providers = null;
     }
 
     _openPopupFromOverview(text) {

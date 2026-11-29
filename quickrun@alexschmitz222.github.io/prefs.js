@@ -130,6 +130,8 @@ export default class QuickRunPrefs extends ExtensionPreferences {
             _('Pastes into the window you were typing in instead of only copying ' +
               '(Ctrl+V, or Ctrl+Shift+V in terminals)'));
         settings.bind('enable-emoji', paste, 'sensitive', Gio.SettingsBindFlags.GET);
+        sw('enable-media', _('Music control & Spotify'),
+            _('“play”, “pause”, “next”/“weiter”, “musik” control running players; “sp …” searches Spotify'));
         sw('enable-apps', _('Apps'), _('Names and keywords in English and German'));
         const appsSearch = sw('apps-in-search', _('Separate app section in the GNOME search'),
             _('Only used when “Bilingual GNOME app search” is off'));
@@ -181,8 +183,9 @@ export default class QuickRunPrefs extends ExtensionPreferences {
     _gnomeSearchGroup(settings) {
         const group = new Adw.PreferencesGroup({
             title: _('GNOME’s own search results'),
-            description: _('Switch off what Quick Run already covers. These are system settings ' +
-                '(the same as Settings → Search) and stay as set after Quick Run is disabled.'),
+            description: _('Switch off what Quick Run already covers. GNOME’s search providers are ' +
+                'system settings (the same as Settings → Search) and stay as set after Quick Run is ' +
+                'disabled; results of other extensions are only hidden while Quick Run runs.'),
         });
 
         const merge = makeRow(Adw.SwitchRow, {
@@ -193,6 +196,31 @@ export default class QuickRunPrefs extends ExtensionPreferences {
         });
         settings.bind('hide-gnome-apps', merge, 'active', Gio.SettingsBindFlags.DEFAULT);
         group.add(merge);
+
+        // search results added by other extensions (seen by Quick Run while running)
+        let others = [];
+        try {
+            others = JSON.parse(settings.get_string('other-providers') || '[]');
+        } catch {}
+        for (const other of others) {
+            const extRow = makeRow(Adw.SwitchRow, {
+                title: other.name,
+                subtitle: other.active
+                    ? _('Search results of this extension')
+                    : _('Search results of this extension (extension currently not running)'),
+            });
+            const isShown = () => !settings.get_strv('hidden-providers').includes(other.key);
+            extRow.active = isShown();
+            extRow.connect('notify::active', () => {
+                if (extRow.active === isShown())
+                    return;
+                const hidden = settings.get_strv('hidden-providers').filter(k => k !== other.key);
+                if (!extRow.active)
+                    hidden.push(other.key);
+                settings.set_strv('hidden-providers', hidden);
+            });
+            group.add(extRow);
+        }
 
         const sp = new Gio.Settings({schema_id: 'org.gnome.desktop.search-providers'});
         for (const prov of this._searchProviders()) {

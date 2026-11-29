@@ -29,6 +29,7 @@ export default class QuickRunExtension extends Extension {
         this._settingsIds = [
             this._settings.connect('changed::mode', () => this._apply()),
             this._settings.connect('changed::hide-gnome-apps', () => this._apply()),
+            this._settings.connect('changed::hidden-providers', () => this._applyHiddenProviders()),
             this._settings.connect('changed::language',
                 () => applyLanguage(this, this._settings.get_string('language'))),
             this._settings.connect('changed::popup-shortcut', () => {
@@ -38,6 +39,7 @@ export default class QuickRunExtension extends Extension {
         ];
         this._restoreWmBindings(); // in case the shell crashed last time
         this._apply();
+        this._watchOtherProviders();
         // build the bilingual app index before the first search
         this._warmUpId = GLib.idle_add(GLib.PRIORITY_LOW, () => {
             this._warmUpId = 0;
@@ -54,6 +56,7 @@ export default class QuickRunExtension extends Extension {
         this._settingsIds?.forEach(id => this._settings.disconnect(id));
         this._settingsIds = null;
         this._restoreGnomeApps();
+        this._unwatchOtherProviders();
         this._removeProvider();
         this._unbindKey();
         this._popup?.destroy();
@@ -175,6 +178,136 @@ export default class QuickRunExtension extends Extension {
         else
             delete provider.getInitialResultSet;
         this._gnomeApps = null;
+    }
+
+    // ------------------------------------------- other extensions' providers
+    //
+    // Extensions such as Ubuntu's "Web Search Provider" add results to the GNOME
+    // search without any GNOME setting to turn them off. Quick Run notes which
+    // extension registered which provider (from the call stack, or by finding
+    // the provider on an extension object), lists them in its preferences
+    // ("other-providers") and silences the ones listed in "hidden-providers".
+
+    _watchOtherProviders() {
+        const view = Main.overview.searchController._searchResults;
+        if (!view || this._viewPatch)
+            return;
+        this._others = new Map(); // key → {provider, name}
+        const self = this;
+        const register = view._registerProvider;
+        const unregister = view._unregisterProvider;
+        view._registerProvider = function (provider) {
+            const origin = self._extensionFromStack(new Error().stack);
+            register.call(this, provider);
+            self._noteProvider(provider, origin);
+        };
+        view._unregisterProvider = function (provider) {
+            self._forgetProvider(provider);
+            unregister.call(this, provider);
+        };
+        this._viewPatch = {view, register, unregister};
+        for (const provider of view._providers)
+            this._noteProvider(provider, this._extensionHolding(provider));
+        this._publishProviders();
+    }
+
+    _unwatchOtherProviders() {
+        if (!this._viewPatch)
+            return;
+        const {view} = this._viewPatch;
+        delete view._registerProvider; // back to the prototype methods
+        delete view._unregisterProvider;
+        for (const {provider} of this._others.values())
+            this._setSilenced(provider, false);
+        this._viewPatch = null;
+        this._others = null;
+    }
+
+    _extensionFromStack(stack) {
+        for (const m of (stack ?? '').matchAll(/\/extensions\/([^/\s]+@[^/\s]+)\//g)) {
+            if (m[1] !== this.uuid)
+                return m[1];
+        }
+        return null;
+    }
+
+    /** For providers registered before Quick Run: which extension object holds it? */
+    _extensionHolding(provider) {
+        for (const [uuid, ext] of Main.extensionManager._extensions ?? []) {
+            const obj = ext.stateObj;
+            if (uuid !== this.uuid && obj && Object.values(obj).includes(provider))
+                return uuid;
+        }
+        return null;
+    }
+
+    _noteProvider(provider, origin) {
+        // Only providers that an extension registered: GNOME's own remote providers
+        // have no origin (some extensions call theirs "remote" too, so that flag
+        // cannot be used to tell them apart).
+        if (!this._others || !origin || provider.id === 'applications' ||
+            String(provider.id ?? '').startsWith(this.uuid))
+            return;
+        const name = Main.extensionManager.lookup(origin)?.metadata?.name ?? origin;
+        this._others.set(origin, {provider, name});
+        this._setSilenced(provider, this._settings.get_strv('hidden-providers').includes(origin));
+        this._publishProviders();
+    }
+
+    _forgetProvider(provider) {
+        if (!this._others)
+            return;
+        for (const [key, entry] of this._others) {
+            if (entry.provider === provider) {
+                this._setSilenced(provider, false);
+                this._others.delete(key);
+            }
+        }
+        this._publishProviders();
+    }
+
+    _applyHiddenProviders() {
+        const hidden = this._settings.get_strv('hidden-providers');
+        for (const [key, {provider}] of this._others ?? [])
+            this._setSilenced(provider, hidden.includes(key));
+    }
+
+    _setSilenced(provider, silenced) {
+        this._silenced ??= new WeakMap();
+        const saved = this._silenced.get(provider);
+        if (silenced && !saved) {
+            const own = name => Object.prototype.hasOwnProperty.call(provider, name);
+            this._silenced.set(provider, {
+                initial: own('getInitialResultSet') ? provider.getInitialResultSet : null,
+                sub: own('getSubsearchResultSet') ? provider.getSubsearchResultSet : null,
+            });
+            provider.getInitialResultSet = () => Promise.resolve([]);
+            provider.getSubsearchResultSet = () => Promise.resolve([]);
+        } else if (!silenced && saved) {
+            for (const [name, fn] of [['getInitialResultSet', saved.initial], ['getSubsearchResultSet', saved.sub]]) {
+                if (fn)
+                    provider[name] = fn;
+                else
+                    delete provider[name];
+            }
+            this._silenced.delete(provider);
+        }
+    }
+
+    /** Remembers every provider seen so far, so the preferences can list them. */
+    _publishProviders() {
+        if (!this._others)
+            return;
+        let known = [];
+        try {
+            known = JSON.parse(this._settings.get_string('other-providers') || '[]');
+        } catch {}
+        const byKey = new Map(known.map(e => [e.key, {...e, active: false}]));
+        for (const [key, {name}] of this._others)
+            byKey.set(key, {key, name, active: true});
+        const json = JSON.stringify([...byKey.values()].sort((a, b) => a.name.localeCompare(b.name)));
+        if (json !== this._settings.get_string('other-providers'))
+            this._settings.set_string('other-providers', json);
     }
 
     _removeProvider() {

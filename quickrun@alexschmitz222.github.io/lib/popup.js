@@ -201,6 +201,7 @@ export class QuickRunPopup {
 
     _update() {
         const text = this._entry.get_text();
+        this._userSelected = false;
         const results = this._engine.query(text, 'popup');
         this._render(results);
 
@@ -217,7 +218,9 @@ export class QuickRunPopup {
                 if (cancellable.is_cancelled() || !this.isOpen || extra.length === 0 ||
                     this._entry.get_text() !== text)
                     return;
-                const selectedId = this._rows[this._selected]?.result.id;
+                // keep the selection only if the user moved it with the keyboard;
+                // otherwise the best result (which may have just arrived) is selected
+                const selectedId = this._userSelected ? this._rows[this._selected]?.result.id : null;
                 const merged = [...results, ...extra].sort((x, y) => y.score - x.score);
                 this._render(merged, selectedId);
             }).catch(e => {
@@ -320,15 +323,18 @@ export class QuickRunPopup {
                 this._entry.clutter_text.set_selection(-1, -1);
             } else {
                 this._select(this._selected + 1);
+                this._userSelected = true;
             }
             return Clutter.EVENT_STOP;
         }
         case Clutter.KEY_Down:
             this._select(this._selected + 1);
+            this._userSelected = true;
             return Clutter.EVENT_STOP;
         case Clutter.KEY_Up:
         case Clutter.KEY_ISO_Left_Tab:
             this._select(this._selected - 1);
+            this._userSelected = true;
             return Clutter.EVENT_STOP;
         case Clutter.KEY_Return:
         case Clutter.KEY_KP_Enter:

@@ -51,9 +51,10 @@
       <summary>Include hidden folders, snap data and node_modules</summary>
     </key>
     <key name="hide-gnome-apps" type="b">
-      <default>false</default>
+      <default>true</default>
       <summary>Bilingual app search in GNOME's own app results (key name kept for compatibility)</summary>
     </key>
+    <key name="enable-media" type="b"><default>true</default><summary>Media player control (MPRIS) and Spotify search</summary></key>
     <key name="enable-emoji" type="b"><default>true</default><summary>Emoji search</summary></key>
     <key name="emoji-prefix" type="s"><default>':'</default><summary>Prefix for emoji search</summary></key>
     <key name="emoji-paste" type="b">
@@ -63,6 +64,14 @@
     <key name="emoji-recent" type="as">
       <default>[]</default>
       <summary>Recently used emoji (newest first)</summary>
+    </key>
+    <key name="hidden-providers" type="as">
+      <default>[]</default>
+      <summary>Extensions whose search results are hidden (UUIDs)</summary>
+    </key>
+    <key name="other-providers" type="s">
+      <default>''</default>
+      <summary>Internal: search providers of other extensions seen so far (JSON, for the preferences)</summary>
     </key>
     <key name="web-fallback" type="b">
       <default>true</default>

@@ -94,6 +94,12 @@ msgstr "zuletzt benutzt"
 msgid "Base64"
 msgstr "Base64"
 
+msgid "Control music"
+msgstr "Musik steuern"
+
+msgid "Search Spotify"
+msgstr "In Spotify suchen"
+
 msgid "Start apps"
 msgstr "Apps starten"
 
@@ -123,6 +129,48 @@ msgstr "Wörtlich suchen"
 
 msgid "\"2+2\" → no calculation, exact names, exact-phrase web search"
 msgstr "\"2+2\" → nicht rechnen, exakte Namen, Websuche nach exakter Wortfolge"
+
+msgid "Play/Pause"
+msgstr "Abspielen/Pause"
+
+msgid "Play"
+msgstr "Abspielen"
+
+msgid "Pause"
+msgstr "Pause"
+
+msgid "Stop"
+msgstr "Stopp"
+
+msgid "Next track"
+msgstr "Nächster Titel"
+
+msgid "Previous track"
+msgstr "Vorheriger Titel"
+
+msgid "Playing"
+msgstr "Läuft"
+
+msgid "Paused"
+msgstr "Pausiert"
+
+msgid "Stopped"
+msgstr "Gestoppt"
+
+msgid "Nothing playing"
+msgstr "Nichts läuft"
+
+msgid "Enter: play/pause"
+msgstr "Enter: Abspielen/Pause"
+
+msgid "Search Spotify for “%s”"
+msgstr "„%s“ in Spotify suchen"
+
+msgid "Opens the Spotify app"
+msgstr "Öffnet die Spotify-App"
+
+msgid "Spotify app not found – opens the web player"
+msgstr "Spotify-App nicht gefunden – öffnet den Webplayer"
 
 msgid "Enter to insert"
 msgstr "Enter zum Einfügen"
@@ -307,6 +355,12 @@ msgstr "Emoji direkt einfügen"
 msgid "Pastes into the window you were typing in instead of only copying (Ctrl+V, or Ctrl+Shift+V in terminals)"
 msgstr "Fügt es in das Fenster ein, in dem du gerade getippt hast, statt es nur zu kopieren (Strg+V, in Terminals Strg+Umschalt+V)"
 
+msgid "Music control & Spotify"
+msgstr "Musiksteuerung & Spotify"
+
+msgid "“play”, “pause”, “next”/“weiter”, “musik” control running players; “sp …” searches Spotify"
+msgstr "„play“, „pause“, „weiter“/„next“, „musik“ steuern laufende Player; „sp …“ sucht in Spotify"
+
 msgid "Apps"
 msgstr "Apps"
 
@@ -379,14 +433,20 @@ msgstr "Punkt-Ordner, Snap-Daten, node_modules, Caches"
 msgid "GNOME’s own search results"
 msgstr "GNOMEs eigene Suchergebnisse"
 
-msgid "Switch off what Quick Run already covers. These are system settings (the same as Settings → Search) and stay as set after Quick Run is disabled."
-msgstr "Schalte ab, was Quick Run schon abdeckt. Das sind Systemeinstellungen (wie unter Einstellungen → Suche) und bleiben so, auch wenn Quick Run deaktiviert wird."
+msgid "Switch off what Quick Run already covers. GNOME’s search providers are system settings (the same as Settings → Search) and stay as set after Quick Run is disabled; results of other extensions are only hidden while Quick Run runs."
+msgstr "Schalte ab, was Quick Run schon abdeckt. GNOMEs Suchanbieter sind Systemeinstellungen (wie unter Einstellungen → Suche) und bleiben so, auch wenn Quick Run deaktiviert wird; Ergebnisse anderer Extensions werden nur ausgeblendet, solange Quick Run läuft."
 
 msgid "Bilingual GNOME app search"
 msgstr "Zweisprachige GNOME-App-Suche"
 
 msgid "GNOME’s app grid also finds apps by their English and German names (e.g. “einstellungen” and “settings”). GNOME’s own system actions are replaced by Quick Run’s bilingual ones."
 msgstr "GNOMEs App-Raster findet Apps auch über ihre deutschen und englischen Namen (z. B. „einstellungen“ und „settings“). GNOMEs eigene Systemaktionen werden durch die zweisprachigen von Quick Run ersetzt."
+
+msgid "Search results of this extension"
+msgstr "Suchergebnisse dieser Extension"
+
+msgid "Search results of this extension (extension currently not running)"
+msgstr "Suchergebnisse dieser Extension (Extension läuft gerade nicht)"
 
 msgid "External search providers"
 msgstr "Externe Suchanbieter"

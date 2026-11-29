@@ -22,6 +22,7 @@ import {FileSearch} from './files.js';
 import {_, N_, format, uiLanguage} from './i18n.js';
 import {EmojiStore} from './emojiCache.js';
 import {MoFile} from './moLookup.js';
+import {callPlayer, listPlayers, parseMediaCommand, parseSpotifyQuery, spotifySearchUri, spotifyWebUri} from './media.js';
 
 const TERMINALS = [
     // [binary, args before the command]
@@ -74,6 +75,10 @@ export function pasteClipboard() {
         virtualKeyboard.notify_keyval(t++, k, Clutter.KeyState.PRESSED);
     for (const k of [...keys].reverse())
         virtualKeyboard.notify_keyval(t++, k, Clutter.KeyState.RELEASED);
+}
+
+function logMediaError(e) {
+    console.warn(`[Quick Run] media player: ${e.message}`);
 }
 
 export function copyToClipboard(text) {
@@ -189,6 +194,11 @@ export class Engine {
         // "file …", "ordner …") deliver their results via queryAsync().
         if (this._enabled('enable-files') && parseFileQuery(q))
             return results;
+        // "sp <text>" / "spotify <text>" → search in Spotify (exclusive)
+        const spotify = this._enabled('enable-media') ? parseSpotifyQuery(q) : null;
+        if (spotify)
+            return [this._spotifyResult(spotify)];
+
         // ":name" → emoji (exclusive). Comes from queryAsync until the index is loaded.
         const emojiQuery = this._emojiQuery(q);
         if (emojiQuery !== null) {
@@ -262,6 +272,18 @@ export class Engine {
             });
             return index ? this._emojiResults(index, emojiQuery, context) : [];
         }
+        const media = this._enabled('enable-media') && parseMediaCommand(q)
+            ? this._mediaResults(parseMediaCommand(q), cancellable).catch(e => {
+                if (!cancellable?.is_cancelled())
+                    console.warn(`[Quick Run] media: ${e.message}`);
+                return [];
+            })
+            : Promise.resolve([]);
+        const files = await this._fileResults(q, context, cancellable, syncResults);
+        return [...await media, ...files];
+    }
+
+    async _fileResults(q, context, cancellable, syncResults) {
         if (!q || !this._enabled('enable-files'))
             return [];
         const fq = parseFileQuery(q);
@@ -299,6 +321,9 @@ export class Engine {
                 'face-smile-symbolic', ep],
             ['enable-base64', N_('Base64'), 'b64 Hallo · b64d SGFsbG8= · base64 decode …',
                 'insert-text-symbolic', 'b64 '],
+            ['enable-media', N_('Control music'), 'play · pause · next · weiter · zurück · musik',
+                'multimedia-player-symbolic', ''],
+            ['enable-media', N_('Search Spotify'), 'sp daft punk · spotify lofi', 'audio-x-generic-symbolic', 'sp '],
             ['enable-apps', N_('Start apps'), 'firefox · einstellungen · settings', 'view-app-grid-symbolic', ''],
             ['enable-system', N_('System commands'), 'shutdown · ausschalten · neustart · lock · sperren',
                 'system-shutdown-symbolic', ''],
@@ -325,6 +350,86 @@ export class Engine {
                 fill, // Enter puts this into the search field instead of running something
                 activate: () => {},
             }));
+    }
+
+    // ----------------------------------------------------------------- media
+
+    _playerIcon(player) {
+        const appSys = Shell.AppSystem.get_default();
+        const entry = player.desktopEntry;
+        let app = entry ? appSys.lookup_app(`${entry}.desktop`) : null;
+        // snaps/flatpaks use prefixed desktop ids, e.g. spotify_spotify.desktop
+        app ??= entry ? appSys.get_installed().map(i => i.get_id())
+            .filter(id => id.toLowerCase().includes(entry.toLowerCase()))
+            .map(id => appSys.lookup_app(id)).find(Boolean) : null;
+        if (player.artUrl.startsWith('file://'))
+            return Gio.FileIcon.new(Gio.File.new_for_uri(player.artUrl));
+        return app?.get_icon() ?? 'multimedia-player-symbolic';
+    }
+
+    async _mediaResults(action, cancellable) {
+        const players = await listPlayers(cancellable);
+        if (players.length === 0)
+            return [];
+        const LABELS = {
+            PlayPause: [N_('Play/Pause'), 'media-playback-start-symbolic'],
+            Play: [N_('Play'), 'media-playback-start-symbolic'],
+            Pause: [N_('Pause'), 'media-playback-pause-symbolic'],
+            Stop: [N_('Stop'), 'media-playback-stop-symbolic'],
+            Next: [N_('Next track'), 'media-skip-forward-symbolic'],
+            Previous: [N_('Previous track'), 'media-skip-backward-symbolic'],
+        };
+        const STATUS = {Playing: N_('Playing'), Paused: N_('Paused'), Stopped: N_('Stopped')};
+        const track = p => [p.title, p.artist].filter(Boolean).join(' – ') || _('Nothing playing');
+        const results = [];
+        players.slice(0, 3).forEach((p, i) => {
+            const where = `${_(STATUS[p.status] ?? p.status)}  ·  ${p.identity}`;
+            if (action === 'Status') {
+                // now playing + the common controls for the first player
+                results.push({
+                    id: `media:${p.busName}:status`,
+                    title: `${p.status === 'Playing' ? '▶' : '⏸'}  ${track(p)}`,
+                    subtitle: `${where}  ·  ${_('Enter: play/pause')}`,
+                    icon: this._playerIcon(p), score: 93 - i,
+                    activate: () => callPlayer(p.busName, 'PlayPause').catch(logMediaError),
+                });
+                if (i === 0) {
+                    for (const a of ['Next', 'Previous']) {
+                        results.push({
+                            id: `media:${p.busName}:${a}`, title: _(LABELS[a][0]), subtitle: where,
+                            icon: LABELS[a][1], score: 92.5 - results.length * 0.01,
+                            activate: () => callPlayer(p.busName, a).catch(logMediaError),
+                        });
+                    }
+                }
+                return;
+            }
+            const [label, icon] = LABELS[action];
+            results.push({
+                id: `media:${p.busName}:${action}`,
+                title: `${_(label)}  ·  ${p.identity}`,
+                subtitle: `${track(p)}  ·  ${_(STATUS[p.status] ?? p.status)}`,
+                icon: i === 0 ? icon : this._playerIcon(p), score: 93 - i,
+                activate: () => callPlayer(p.busName, action).catch(logMediaError),
+            });
+        });
+        return results;
+    }
+
+    _spotifyResult(text) {
+        const appSys = Shell.AppSystem.get_default();
+        const app = appSys.get_installed().map(i => i.get_id())
+            .filter(id => /spotify/i.test(id)).map(id => appSys.lookup_app(id)).find(Boolean);
+        const hasHandler = Boolean(Gio.AppInfo.get_default_for_uri_scheme('spotify'));
+        const uri = hasHandler ? spotifySearchUri(text) : spotifyWebUri(text);
+        return {
+            id: `spotify:${text}`,
+            title: format(_('Search Spotify for “%s”'), text),
+            subtitle: hasHandler ? _('Opens the Spotify app') : _('Spotify app not found – opens the web player'),
+            icon: app?.get_icon() ?? 'audio-x-generic-symbolic',
+            score: 100,
+            activate: () => openUri(uri),
+        };
     }
 
     // ----------------------------------------------------------------- emoji

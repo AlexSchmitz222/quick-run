@@ -23,6 +23,8 @@ language: `shutdown` and `ausschalten`, `settings` and `einstellungen`, `:fire` 
 - **System commands** – lock, suspend, log out, restart, power off
 - **Files and folders** – via the GNOME search index (LocalSearch) plus a quick folder
   scan that also finds git repositories; `~/Doc` or `/usr/share` browses a path
+- **Music** – `play`, `pause`, `next`/`weiter`, `zurück`, `musik` control every running
+  MPRIS player (Spotify, Firefox, Rhythmbox, VLC, …); `sp daft punk` searches in Spotify
 - **Shell commands** – `> htop` runs in a terminal or in the background
 - **Web** – `? search terms` or an address like `github.com`
 - **Literal search** – `"2+2"` turns off all interpretation
@@ -30,7 +32,8 @@ language: `shutdown` and `ausschalten`, `settings` and `einstellungen`, `:fire` 
 - **GNOME search integration** – own sections for answers (up to 10 rows), emoji (grid)
   and files; GNOME's app grid also finds apps by their German and English names, even when
   the shell runs in another language (names are read from the language packs)
-- **GNOME's own results** – switch off GNOME's search providers that Quick Run already covers
+- **GNOME's own results** – switch off GNOME's search providers that Quick Run already
+  covers, and hide search results that other extensions add (e.g. Ubuntu's web search)
 - **Translations**: English, German – follows the system language or can be set per extension
 
 ## Installation
@@ -68,6 +71,8 @@ Press <kbd>Alt</kbd>+<kbd>Space</kbd> (configurable) or just type in the GNOME s
 | `b64 Hallo` · `b64d SGFsbG8=` · `SGFsbG8gV2VsdA==` | Base64 |
 | `:fire` · `:daumen hoch` · `:` | emoji (recently used) |
 | `firefox` · `einstellungen` | apps |
+| `musik` · `weiter` · `pause` | control the running media player |
+| `sp daft punk` | search in Spotify |
 | `shutdown` · `sperren` | system commands |
 | `datei rechnung` · `file invoice` | files only |
 | `ordner projekte` · `folder projects` | folders only |
@@ -124,8 +129,11 @@ File search only reads the GNOME search index and the file system.
 - **Bilingual app search in GNOME's app grid** extends GNOME's built-in app provider while
   Quick Run is enabled (GNOME offers no hook for this). German app names come from the
   `.desktop` files or, on Ubuntu, from the language packs (`language-pack-gnome-de`).
-- **Other extensions** can add their own search results (on Ubuntu: *Web Search Provider*,
-  *Snapd Search Provider*); Quick Run cannot switch those off – disable the extensions.
+- **Search results of other extensions** (on Ubuntu: *Web Search Provider*, *Snapd Search
+  Provider*) can be hidden in the preferences once Quick Run has seen the extension running;
+  hiding silences the provider while Quick Run runs, the extension itself stays enabled.
+- **Spotify search** opens the Spotify app (`spotify:search:` links) or, without the app,
+  the web player. Searching the catalog inside Quick Run would need Spotify's web API.
 - **Inserting emoji** presses <kbd>Ctrl</kbd>+<kbd>V</kbd> (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd>
   in terminals) via a virtual keyboard; apps with other paste shortcuts get nothing pasted,
   the emoji is still in the clipboard.
@@ -166,6 +174,7 @@ quickrun@alexschmitz222.github.io/
   lib/fileQuery.js    file query parsing, SPARQL, ranking     │ testable with gjs -m
   lib/emoji.js        ibus emoji dictionaries, emoji search   │
   lib/moLookup.js     single lookups in gettext .mo files     │
+  lib/media.js        MPRIS players, Spotify search URIs      │
   lib/i18n.js         gettext helpers                         ┘
   lib/language.js     language setting (system or override)
   schemas/            GSettings schema
@@ -182,6 +191,7 @@ tools/
 gjs -m tests/test-engine.js     # calculator, equations, units, Base64, translations
 gjs -m tests/test-files.js      # file query parsing, ranking, real LocalSearch index
 gjs -m tests/test-emoji.js      # emoji search (needs the ibus dictionaries)
+dbus-run-session -- gjs -m tests/test-media.js   # MPRIS with a fake player on a private bus
 ```
 
 **Package**: `tools/build.sh pack` creates `build/<uuid>.shell-extension.zip`.

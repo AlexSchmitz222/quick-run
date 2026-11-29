@@ -131,7 +131,7 @@ const SYSTEM_COMMANDS = [
     },
 ];
 
-const HELP_WORDS = ['help', 'hilfe', '?', '??'];
+const HELP_WORDS = ['help', 'hilfe', '??'];
 
 /** `"text"` → literal search; a missing closing quote is fine while typing. */
 function parseLiteral(q) {
@@ -174,7 +174,7 @@ export class Engine {
         const wantSystem = this._enabled('enable-system') &&
             (!inSearch || replacing || this._enabled('system-in-search'));
 
-        // "help", "hilfe" or a lone "?" → cheat sheet of everything Quick Run understands
+        // "help", "hilfe" or "??" → cheat sheet of everything Quick Run understands
         if (HELP_WORDS.includes(q.toLowerCase()))
             return this._helpResults();
 

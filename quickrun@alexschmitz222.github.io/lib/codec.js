@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+//
 // Base64 encode/decode (UTF-8, standard and URL-safe alphabet).
 // Pure JS, testable with `gjs -m`.
 

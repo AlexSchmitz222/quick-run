@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+//
 // Unit conversion. Pure JS, testable with `gjs -m`.
 
 import {formatNumber} from './calc.js';

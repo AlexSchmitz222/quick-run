@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+//
 // Emoji search for ":name" queries, using the CLDR emoji names that ibus ships
 // (/usr/share/ibus/dicts/emoji-<lang>.dict). English and German are merged so
 // ":thumbs" and ":daumen" both work, whatever the UI language.

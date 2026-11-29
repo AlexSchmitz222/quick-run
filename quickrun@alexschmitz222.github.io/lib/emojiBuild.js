@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+//
 // Builds the emoji JSON cache. Run as a separate process by emojiCache.js:
 //   gjs -m emojiBuild.js <output.json>
 // so the shell never spends ~0.5 s parsing the ibus dictionaries itself.

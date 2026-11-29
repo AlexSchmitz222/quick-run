@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+//
 // Run: gjs -m tests/test-engine.js
 import {calculate, convertBase} from '../quickrun@alexschmitz222.github.io/lib/calc.js';
 import {convertUnits} from '../quickrun@alexschmitz222.github.io/lib/units.js';

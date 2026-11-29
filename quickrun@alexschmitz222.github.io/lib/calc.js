@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+//
 // Expression parser, evaluator and single-variable equation solver.
 // Pure JS (no GNOME imports) so it can be unit-tested with plain `gjs -m`.
 

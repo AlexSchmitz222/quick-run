@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+//
 // Run: gjs -m tests/test-emoji.js   (needs /usr/share/ibus/dicts/emoji-{en,de}.dict)
 import {EmojiIndex, buildEntries} from '../quickrun@alexschmitz222.github.io/lib/emoji.js';
 

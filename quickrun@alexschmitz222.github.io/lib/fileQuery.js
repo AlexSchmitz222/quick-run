@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+//
 // File/folder search: query parsing, SPARQL building, output parsing, ranking.
 // Pure JS, testable with `gjs -m`.
 

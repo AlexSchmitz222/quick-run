@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+//
 // Loads the emoji index from a JSON cache in ~/.cache, building the cache in a
 // background process when it is missing or the ibus dictionaries changed.
 

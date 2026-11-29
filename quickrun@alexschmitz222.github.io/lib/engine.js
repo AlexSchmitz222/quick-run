@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+//
 // Turns a query string into a ranked list of results. Shared by the overview
 // search provider and the popup.
 //

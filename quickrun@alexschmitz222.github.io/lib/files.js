@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+//
 // File and folder search backed by GNOME LocalSearch (the index Nautilus uses),
 // with a `find` fallback, plus path navigation for input starting with / or ~.
 

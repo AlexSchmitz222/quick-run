@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-2.0-or-later
 """Translation helper for Quick Run (no gettext tools needed).
 
   tools/i18n.py check     list msgids in the code that are missing from po/de.po

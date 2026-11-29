@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+//
 // Run: gjs -m tests/test-files.js   (uses the real LocalSearch index if available)
 import GLib from 'gi://GLib';
 import {buildSparql, parseFileQuery, parseSparqlOutput, isNoise, rankScore, splitPath, uriToPath, displayPath}

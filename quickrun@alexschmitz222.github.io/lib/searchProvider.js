@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+//
 // Overview search provider: shows Quick Run results in the normal Super search.
 
 import Clutter from 'gi://Clutter';

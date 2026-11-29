@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+//
 // The PowerToys-Run-style popup: a small search box with a result list.
 
 import Clutter from 'gi://Clutter';

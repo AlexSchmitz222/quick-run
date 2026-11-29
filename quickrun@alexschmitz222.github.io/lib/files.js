@@ -13,6 +13,7 @@ import {
 
 const HOME = GLib.get_home_dir();
 const MAX_RESULTS = 12;
+const SHALLOW_DEPTH = 4;
 
 Gio._promisify(Gio.Subprocess.prototype, 'communicate_utf8_async');
 Gio._promisify(Gio.File.prototype, 'enumerate_children_async');
@@ -104,9 +105,16 @@ export class FileSearch {
             return [];
         let rows;
         try {
-            rows = this._sparql ? await this._searchIndex(text, kind, cancellable) : [];
-            if (!this._sparql || (rows === null))
-                rows = await this._searchFind(text, kind, cancellable);
+            // LocalSearch skips every folder that contains .git (its default
+            // "ignored-directories-with-content"), i.e. all code projects. A shallow
+            // find for folders runs alongside (~10 ms) so those are found too.
+            const [indexed, shallow] = await Promise.all([
+                this._sparql ? this._searchIndex(text, kind, cancellable) : null,
+                kind !== 'files' ? this._searchFind(text, 'folders', cancellable, SHALLOW_DEPTH) : [],
+            ]);
+            rows = indexed ?? await this._searchFind(text, kind, cancellable);
+            const seen = new Set(rows.map(r => r.path));
+            rows.push(...shallow.filter(r => !seen.has(r.path)));
         } catch (e) {
             if (!cancellable?.is_cancelled())
                 console.warn(`[Quick Run] file search: ${e.message}`);
@@ -129,9 +137,9 @@ export class FileSearch {
         return parseSparqlOutput(out).map(r => ({...r, path: uriToPath(r.uri)}));
     }
 
-    async _searchFind(text, kind, cancellable) {
+    async _searchFind(text, kind, cancellable, maxDepth = 6) {
         const words = text.split(/\s+/).filter(Boolean);
-        const argv = ['timeout', '3', 'find', HOME, '-maxdepth', '6',
+        const argv = ['timeout', '3', 'find', HOME, '-mindepth', '1', '-maxdepth', String(maxDepth),
             '(', '-name', '.*', '-o', '-name', 'snap', '-o', '-name', 'node_modules', ')', '-prune', '-o'];
         if (kind === 'folders')
             argv.push('-type', 'd');

@@ -3,6 +3,23 @@ import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import Gtk from 'gi://Gtk';
 
+let DesktopAppInfo;
+try {
+    DesktopAppInfo = (await import('gi://GioUnix')).default.DesktopAppInfo;
+} catch {
+    DesktopAppInfo = Gio.DesktopAppInfo; // GLib < 2.86
+}
+
+/**
+ * Creates a preferences row with markup off *before* the texts are set, so
+ * "&" or "<Alt>" in titles show literally instead of breaking the label.
+ */
+function makeRow(Cls, props) {
+    const r = new Cls({use_markup: false});
+    Object.assign(r, props);
+    return r;
+}
+
 import {ExtensionPreferences} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
 import {N_, _} from './lib/i18n.js';
@@ -39,8 +56,8 @@ export default class QuickRunPrefs extends ExtensionPreferences {
         page.add(this._detailGroup(settings));
     }
 
-    _combo(settings, key, options, title, subtitle) {
-        const row = new Adw.ComboRow({
+    _combo(settings, key, options, title, subtitle = '') {
+        const row = makeRow(Adw.ComboRow, {
             title, subtitle,
             model: Gtk.StringList.new(options.map(o => _(o[1]))),
         });
@@ -67,7 +84,7 @@ export default class QuickRunPrefs extends ExtensionPreferences {
               'Searching always works in English and German.')));
         group.add(this._combo(settings, 'mode', MODES, _('Show Quick Run in')));
 
-        const keyRow = new Adw.EntryRow({
+        const keyRow = makeRow(Adw.EntryRow, {
             title: _('Popup shortcut (e.g. <Alt>space, <Super>r)'),
             show_apply_button: true,
             text: settings.get_strv('popup-shortcut')[0] ?? '',
@@ -83,7 +100,7 @@ export default class QuickRunPrefs extends ExtensionPreferences {
             settings.set_strv('popup-shortcut', [accel]);
         });
         group.add(keyRow);
-        group.add(new Adw.ActionRow({
+        group.add(makeRow(Adw.ActionRow, {
             title: _('About Alt+Space'),
             subtitle: _('GNOME uses Alt+Space for the window menu. While the popup is active, ' +
                 'that binding is removed temporarily and restored when Quick Run is disabled.'),
@@ -94,8 +111,8 @@ export default class QuickRunPrefs extends ExtensionPreferences {
 
     _featureGroup(settings) {
         const group = new Adw.PreferencesGroup({title: _('Features')});
-        const sw = (key, title, subtitle) => {
-            const row = new Adw.SwitchRow({title, subtitle});
+        const sw = (key, title, subtitle = '') => {
+            const row = makeRow(Adw.SwitchRow, {title, subtitle});
             settings.bind(key, row, 'active', Gio.SettingsBindFlags.DEFAULT);
             group.add(row);
             return row;
@@ -125,7 +142,7 @@ export default class QuickRunPrefs extends ExtensionPreferences {
         sw('enable-web', _('Web search & URLs'),
             _('With prefix, e.g. “? gnome extensions”, or an address like github.com'));
         sw('web-fallback', _('Web search as the last popup suggestion'), _('For every input'));
-        group.add(new Adw.ActionRow({
+        group.add(makeRow(Adw.ActionRow, {
             title: _('Literal search'),
             subtitle: _('Put text in "double quotes" to search for it literally: no calculator, ' +
                 'conversion or detection, apps only by exact name, exact-phrase web search.'),
@@ -136,13 +153,13 @@ export default class QuickRunPrefs extends ExtensionPreferences {
 
     _fileGroup(settings) {
         const group = new Adw.PreferencesGroup({
-            title: _('Files & folders'),
+            title: GLib.markup_escape_text(_('Files & folders'), -1),
             description: _('Uses the GNOME search index (LocalSearch), the same one Files uses. ' +
                 '“file …”/“datei …” finds files, “folder …”/“ordner …” folders, ' +
                 '“~/” or “/” browses a path (Tab completes, Ctrl+Enter shows the item in its folder).'),
         });
-        const sw = (key, title, subtitle) => {
-            const row = new Adw.SwitchRow({title, subtitle});
+        const sw = (key, title, subtitle = '') => {
+            const row = makeRow(Adw.SwitchRow, {title, subtitle});
             settings.bind(key, row, 'active', Gio.SettingsBindFlags.DEFAULT);
             group.add(row);
             return row;
@@ -167,7 +184,7 @@ export default class QuickRunPrefs extends ExtensionPreferences {
                 '(the same as Settings → Search) and stay as set after Quick Run is disabled.'),
         });
 
-        const hide = new Adw.SwitchRow({
+        const hide = makeRow(Adw.SwitchRow, {
             title: _('GNOME app results'),
             subtitle: _('Built in, not switchable in GNOME. When off, Quick Run shows apps and ' +
                 'system actions in English and German instead, as long as it is enabled ' +
@@ -179,7 +196,7 @@ export default class QuickRunPrefs extends ExtensionPreferences {
 
         const sp = new Gio.Settings({schema_id: 'org.gnome.desktop.search-providers'});
         for (const prov of this._searchProviders()) {
-            const row = new Adw.SwitchRow({title: prov.name, subtitle: prov.note ? _(prov.note) : ''});
+            const row = makeRow(Adw.SwitchRow, {title: prov.name, subtitle: prov.note ? _(prov.note) : ''});
             if (prov.icon)
                 row.add_prefix(new Gtk.Image({gicon: prov.icon, pixel_size: 32}));
             const isOn = () => (prov.defaultDisabled
@@ -200,7 +217,7 @@ export default class QuickRunPrefs extends ExtensionPreferences {
             });
             group.add(row);
         }
-        const ext = new Adw.SwitchRow({
+        const ext = makeRow(Adw.SwitchRow, {
             title: _('External search providers'),
             subtitle: _('GNOME’s master switch for all providers above (not the app results)'),
         });
@@ -239,7 +256,7 @@ export default class QuickRunPrefs extends ExtensionPreferences {
                     try {
                         defaultDisabled = kf.get_boolean('Shell Search Provider', 'DefaultDisabled');
                     } catch {}
-                    const app = Gio.DesktopAppInfo.new(id);
+                    const app = DesktopAppInfo.new(id);
                     if (!app || seen.has(id))
                         continue;
                     seen.set(id, {id, defaultDisabled, name: app.get_name(), icon: app.get_icon(), note: NOTES[id]});
@@ -252,11 +269,11 @@ export default class QuickRunPrefs extends ExtensionPreferences {
     _detailGroup(settings) {
         const group = new Adw.PreferencesGroup({title: _('Details')});
 
-        const engineRow = new Adw.ComboRow({
+        const engineRow = makeRow(Adw.ComboRow, {
             title: _('Search engine'),
             model: Gtk.StringList.new([...ENGINES.map(e => e[0]), _('Custom URL')]),
         });
-        const urlRow = new Adw.EntryRow({title: _('Search URL (%s = search term)'), show_apply_button: true});
+        const urlRow = makeRow(Adw.EntryRow, {title: _('Search URL (%s = search term)'), show_apply_button: true});
         const syncEngine = () => {
             const url = settings.get_string('web-search-url');
             const idx = ENGINES.findIndex(e => e[1] === url);
@@ -280,7 +297,7 @@ export default class QuickRunPrefs extends ExtensionPreferences {
         group.add(urlRow);
 
         const entry = (key, title) => {
-            const row = new Adw.EntryRow({title, text: settings.get_string(key), show_apply_button: true});
+            const row = makeRow(Adw.EntryRow, {title, text: settings.get_string(key), show_apply_button: true});
             row.connect('apply', () => settings.set_string(key, row.text.trim()));
             group.add(row);
         };

@@ -8,11 +8,13 @@ import Shell from 'gi://Shell';
 import St from 'gi://St';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
+import {ensureActorVisibleInScrollView} from 'resource:///org/gnome/shell/misc/animationUtils.js';
 
 import {copyToClipboard} from './engine.js';
 import {_} from './i18n.js';
 
 const MAX_RESULTS = 9;
+const MAX_HELP_RESULTS = 20;
 const ASYNC_DELAY_MS = 120;
 const PANEL_WIDTH = 680;
 
@@ -113,7 +115,17 @@ export class QuickRunPopup {
             x_expand: true,
             visible: false,
         });
-        this._panel.add_child(this._list);
+        // scrolls when the list is taller than ~70 % of the screen (e.g. "help")
+        this._scroll = new St.ScrollView({
+            style_class: 'quickrun-scroll',
+            hscrollbar_policy: St.PolicyType.NEVER,
+            vscrollbar_policy: St.PolicyType.AUTOMATIC,
+            overlay_scrollbars: true,
+            x_expand: true,
+            visible: false,
+        });
+        this._scroll.set_child(this._list);
+        this._panel.add_child(this._scroll);
 
         this._hint = new St.Label({
             style_class: 'quickrun-hint',
@@ -150,9 +162,13 @@ export class QuickRunPopup {
         const scale = St.ThemeContext.get_for_stage(global.stage).scale_factor;
         const width = Math.min(PANEL_WIDTH * scale, monitor.width - 32 * scale);
         this._panel.width = width;
-        this._panel.set_position(Math.round((monitor.width - width) / 2), Math.round(monitor.height * 0.2));
+        const top = Math.round(monitor.height * 0.2);
+        this._panel.set_position(Math.round((monitor.width - width) / 2), top);
+        // list may use the space down to ~8 % above the bottom edge
+        const maxList = Math.max(200, Math.round(monitor.height * 0.72 - 160 * scale));
+        this._scroll.style = `max-height: ${Math.round(maxList / scale)}px;`;
 
-        this._entry.hint_text = _('Calculate, apps, files …   :emoji   ~/path   > command   ? web');
+        this._entry.hint_text = _('Calculate, apps, files, :emoji …   “help” lists everything');
         this._backdrop.show();
         this._grab = Main.pushModal(this._backdrop, {actionMode: Shell.ActionMode.POPUP});
         if (!this._grab) {
@@ -211,7 +227,8 @@ export class QuickRunPopup {
     }
 
     _render(results, keepSelectedId = null) {
-        results = results.slice(0, MAX_RESULTS);
+        const isHelp = results.length > 0 && results.every(r => typeof r.fill === 'string');
+        results = results.slice(0, isHelp ? MAX_HELP_RESULTS : MAX_RESULTS);
         this._list.destroy_all_children();
         this._rows = results.map((r, i) => {
             const row = new ResultRow(r);
@@ -227,6 +244,7 @@ export class QuickRunPopup {
             return row;
         });
         this._list.visible = this._rows.length > 0;
+        this._scroll.visible = this._rows.length > 0;
         this._hint.visible = this._rows.length > 0;
         const keep = keepSelectedId ? results.findIndex(r => r.id === keepSelectedId) : -1;
         this._select(Math.max(0, keep));
@@ -234,7 +252,7 @@ export class QuickRunPopup {
 
     _updateHint() {
         const r = this._rows[this._selected]?.result;
-        const parts = [_('↵ Run')];
+        const parts = [typeof r?.fill === 'string' ? _('↵ Use') : _('↵ Run')];
         if (r?.completion)
             parts.push(_('Tab Complete'));
         if (r?.activateAlt)
@@ -248,6 +266,9 @@ export class QuickRunPopup {
             return;
         this._selected = (i + this._rows.length) % this._rows.length;
         this._rows.forEach((row, j) => row.setSelected(j === this._selected));
+        const selected = this._rows[this._selected];
+        if (selected && this._scroll.visible)
+            ensureActorVisibleInScrollView(this._scroll, selected);
         this._updateHint();
     }
 
@@ -258,6 +279,13 @@ export class QuickRunPopup {
         const {result} = row;
         if (alt && !result.activateAlt)
             return;
+        if (typeof result.fill === 'string') {
+            // help entries: continue typing with the example prefix
+            this._entry.set_text(result.fill);
+            this._entry.clutter_text.set_cursor_position(-1);
+            this._entry.clutter_text.set_selection(-1, -1);
+            return;
+        }
         // Close first so the launched app/terminal receives focus.
         this.close();
         GLib.idle_add(GLib.PRIORITY_DEFAULT, () => {

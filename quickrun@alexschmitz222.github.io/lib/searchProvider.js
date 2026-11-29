@@ -83,6 +83,12 @@ export class QuickRunSearchProvider {
         const r = this._results.get(id);
         if (!r)
             return;
+        if (typeof r.fill === 'string') {
+            // help entry: continue in the popup with the example prefix
+            this._onHeaderClicked?.(r.fill);
+            Main.overview.hide();
+            return;
+        }
         // copy-type results keep the overview open, everything else closes it
         if (!(r.keepOverview ?? Boolean(r.copy)))
             Main.overview.hide();

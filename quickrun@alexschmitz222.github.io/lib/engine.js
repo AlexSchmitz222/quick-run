@@ -131,6 +131,8 @@ const SYSTEM_COMMANDS = [
     },
 ];
 
+const HELP_WORDS = ['help', 'hilfe', '?', '??'];
+
 /** `"text"` → literal search; a missing closing quote is fine while typing. */
 function parseLiteral(q) {
     const m = /^"(.*?)"?$/s.exec(q);
@@ -171,6 +173,10 @@ export class Engine {
             (!inSearch || replacing || this._enabled('apps-in-search'));
         const wantSystem = this._enabled('enable-system') &&
             (!inSearch || replacing || this._enabled('system-in-search'));
+
+        // "help", "hilfe" or a lone "?" → cheat sheet of everything Quick Run understands
+        if (HELP_WORDS.includes(q.toLowerCase()))
+            return this._helpResults();
 
         // Prefixed modes are exclusive. File/folder modes ("~/…", "/…",
         // "file …", "ordner …") deliver their results via queryAsync().
@@ -237,6 +243,8 @@ export class Engine {
      */
     async queryAsync(query, context, cancellable, syncResults = []) {
         const q = query.trim();
+        if (HELP_WORDS.includes(q.toLowerCase()))
+            return [];
         const emojiQuery = this._emojiQuery(q);
         if (emojiQuery !== null) {
             if (this._emoji.index)
@@ -265,6 +273,51 @@ export class Engine {
         if (answered || q.length < 3 || this._prefixed(q))
             return [];
         return this._files.search(q, 'any', 30, cancellable);
+    }
+
+    // ------------------------------------------------------------------ help
+
+    _helpResults() {
+        const sp = this._settings.get_string('shell-prefix');
+        const wp = this._settings.get_string('web-prefix');
+        const ep = this._settings.get_string('emoji-prefix');
+        const entries = [
+            ['enable-calculator', N_('Calculate'), '2^10*3 · sqrt(2) · sin(30°) · 15% * 80 · 255 in hex',
+                'accessories-calculator-symbolic', '2^10*3'],
+            ['enable-calculator', N_('Solve equations'), '2x+3=11 · x^2=9 · 2^x=1024',
+                'accessories-calculator-symbolic', '2x+3=11'],
+            ['enable-units', N_('Convert units'), '5 km in mi · 100 °F to °C · 3,5 GiB nach MB',
+                'view-refresh-symbolic', '5 km in mi'],
+            ['enable-emoji', N_('Emoji'), `${ep}fire · ${ep}daumen hoch · ${ep} (${_('recently used')})`,
+                'face-smile-symbolic', ep],
+            ['enable-base64', N_('Base64'), 'b64 Hallo · b64d SGFsbG8= · base64 decode …',
+                'insert-text-symbolic', 'b64 '],
+            ['enable-apps', N_('Start apps'), 'firefox · einstellungen · settings', 'view-app-grid-symbolic', ''],
+            ['enable-system', N_('System commands'), 'shutdown · ausschalten · neustart · lock · sperren',
+                'system-shutdown-symbolic', ''],
+            ['enable-files', N_('Find files'), 'datei rechnung · file invoice · suche …',
+                'text-x-generic-symbolic', 'datei '],
+            ['enable-files', N_('Find folders'), 'ordner projekte · folder projects', 'folder-symbolic', 'ordner '],
+            ['enable-files', N_('Browse a path'), _('~/Doc → Tab completes · /usr/share'),
+                'folder-open-symbolic', '~/'],
+            ['enable-shell', N_('Run a shell command'), `${sp} htop · ${sp} sudo apt update`,
+                'utilities-terminal-symbolic', `${sp} `],
+            ['enable-web', N_('Search the web'), `${wp} gnome extensions · github.com`,
+                'web-browser-symbolic', `${wp} `],
+            [null, N_('Search literally'), _('"2+2" → no calculation, exact names, exact-phrase web search'),
+                'edit-find-symbolic', '"'],
+        ];
+        return entries
+            .filter(([key]) => !key || this._enabled(key))
+            .map(([, title, examples, icon, fill], i) => ({
+                id: `help:${i}`,
+                title: _(title),
+                subtitle: examples,
+                icon,
+                score: 100 - i,
+                fill, // Enter puts this into the search field instead of running something
+                activate: () => {},
+            }));
     }
 
     // ----------------------------------------------------------------- emoji

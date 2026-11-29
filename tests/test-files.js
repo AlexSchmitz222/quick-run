@@ -41,12 +41,21 @@ check('parse output', parseSparqlOutput('Results:\n  file:///h/a%20b, true, 2026
 // against the real index
 const tiny = GLib.find_program_in_path('tinysparql');
 if (tiny) {
+    // the repository folder itself must be in the index (LocalSearch covers ~)
+    const repo = GLib.path_get_dirname(GLib.path_get_dirname(GLib.filename_from_uri(import.meta.url)[0]));
+    const repoName = GLib.path_get_basename(repo);
     const [, out] = GLib.spawn_sync(null, [tiny, 'query', '--dbus-service', 'org.freedesktop.LocalSearch3',
-        buildSparql('new project', 'folders')], null, 0, null);
+        buildSparql(repoName, 'folders')], null, 0, null);
     const rows = parseSparqlOutput(new TextDecoder().decode(out));
     const files = parseSparqlOutput(new TextDecoder().decode(GLib.spawn_sync(null, [tiny, 'query', '--dbus-service',
-        'org.freedesktop.LocalSearch3', buildSparql('new project', 'files')], null, 0, null)[1]));
-    check('Index: nicht unter Dateien', files.some(x => uriToPath(x.uri).endsWith('/Documents/new project')), false);
-    check('Index: Ordner "new project"', rows.some(x => uriToPath(x.uri).endsWith('/Documents/new project') && x.isDir), true);
+        'org.freedesktop.LocalSearch3', buildSparql(repoName, 'files')], null, 0, null)[1]));
+    check('Index: Repo nicht unter Dateien', files.some(x => uriToPath(x.uri) === repo), false);
+    // git repositories are not indexed (LocalSearch ignores folders containing .git);
+    // files.js covers them with a shallow find. Check a plain indexed folder instead.
+    const docs = GLib.path_get_dirname(repo);
+    const docRows = parseSparqlOutput(new TextDecoder().decode(GLib.spawn_sync(null, [tiny, 'query', '--dbus-service',
+        'org.freedesktop.LocalSearch3', buildSparql(GLib.path_get_basename(docs), 'folders')], null, 0, null)[1]));
+    check('Index: Ordner gefunden', docRows.some(x => uriToPath(x.uri) === docs && x.isDir), true);
+    check('Index: Git-Repo ignoriert (erwartet)', rows.some(x => uriToPath(x.uri) === repo), false);
 }
 print(fail ? `\n${fail} Fehler` : '\nAlles ok');

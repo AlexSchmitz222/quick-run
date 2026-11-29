@@ -364,9 +364,6 @@ msgstr "Enter zum Einfügen"
 msgid "Recently used"
 msgstr "Zuletzt benutzt"
 
-msgid "Calculate, apps, files …   :emoji   ~/path   > command   ? web"
-msgstr "Rechnen, Apps, Dateien …   :Emoji   ~/Pfad   > Befehl   ? Web"
-
 msgid "Emoji"
 msgstr "Emoji"
 
@@ -382,3 +379,47 @@ msgstr "Fügt es in das Fenster ein, in dem du gerade getippt hast, statt es nur
 msgid "Prefix for emoji search"
 msgstr "Präfix für die Emoji-Suche"
 
+msgid "Calculate"
+msgstr "Rechnen"
+
+msgid "Solve equations"
+msgstr "Gleichungen lösen"
+
+msgid "Convert units"
+msgstr "Einheiten umrechnen"
+
+msgid "recently used"
+msgstr "zuletzt benutzt"
+
+msgid "Start apps"
+msgstr "Apps starten"
+
+msgid "Find files"
+msgstr "Dateien finden"
+
+msgid "Find folders"
+msgstr "Ordner finden"
+
+msgid "Browse a path"
+msgstr "Pfad durchsuchen"
+
+msgid "~/Doc → Tab completes · /usr/share"
+msgstr "~/Doc → Tab vervollständigt · /usr/share"
+
+msgid "Run a shell command"
+msgstr "Shell-Befehl ausführen"
+
+msgid "Search the web"
+msgstr "Im Web suchen"
+
+msgid "Search literally"
+msgstr "Wörtlich suchen"
+
+msgid "\"2+2\" → no calculation, exact names, exact-phrase web search"
+msgstr "\"2+2\" → nicht rechnen, exakte Namen, Websuche nach exakter Wortfolge"
+
+msgid "Calculate, apps, files, :emoji …   “help” lists everything"
+msgstr "Rechnen, Apps, Dateien, :Emoji …   „hilfe“ zeigt alles"
+
+msgid "↵ Use"
+msgstr "↵ Übernehmen"

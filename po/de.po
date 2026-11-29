@@ -1,0 +1,384 @@
+# German translation of Quick Run
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: de\n"
+
+msgid "Unexpected character “%s”"
+msgstr "Unerwartetes Zeichen „%s“"
+
+msgid "“%s” expected"
+msgstr "„%s“ erwartet"
+
+msgid "Unexpected input after the expression"
+msgstr "Unerwartete Eingabe nach dem Ausdruck"
+
+msgid "Incomplete expression"
+msgstr "Ausdruck unvollständig"
+
+msgid "Unexpected “%s”"
+msgstr "Unerwartetes „%s“"
+
+msgid "Unknown variable “%s”"
+msgstr "Unbekannte Variable „%s“"
+
+msgid "Internal error"
+msgstr "Interner Fehler"
+
+msgid "undefined"
+msgstr "undefiniert"
+
+msgid "Only one “=” allowed"
+msgstr "Nur ein „=“ erlaubt"
+
+msgid "true"
+msgstr "wahr"
+
+msgid "false"
+msgstr "falsch"
+
+msgid "More than one unknown (%s)"
+msgstr "Mehrere Unbekannte (%s)"
+
+msgid "True for every %s"
+msgstr "Für alle %s erfüllt"
+
+msgid "No real solution"
+msgstr "Keine reelle Lösung"
+
+msgid "Unknown variable “%s” (an equation needs “=”)"
+msgstr "Unbekannte Variable „%s“ (eine Gleichung braucht „=“)"
+
+msgid "Only whole numbers can be converted"
+msgstr "Nur ganze Zahlen umwandelbar"
+
+msgid "Copied: %s"
+msgstr "Kopiert: %s"
+
+msgid "Could not start: %s"
+msgstr "Konnte nicht starten: %s"
+
+msgid "Could not open: %s"
+msgstr "Konnte nicht öffnen: %s"
+
+msgid "Lock screen"
+msgstr "Bildschirm sperren"
+
+msgid "Suspend"
+msgstr "Bereitschaft"
+
+msgid "Log Out…"
+msgstr "Abmelden …"
+
+msgid "Restart…"
+msgstr "Neu starten …"
+
+msgid "Power Off…"
+msgstr "Ausschalten …"
+
+msgid "Enter to copy"
+msgstr "Enter zum Kopieren"
+
+msgid "Equation"
+msgstr "Gleichung"
+
+msgid "Invalid expression"
+msgstr "Ungültiger Ausdruck"
+
+msgid "Base64 of “%s”"
+msgstr "Base64 von „%s“"
+
+msgid "Decoded from Base64"
+msgstr "Aus Base64 dekodiert"
+
+msgid "Not valid Base64"
+msgstr "Kein gültiges Base64"
+
+msgid "Or the decoded data is not readable text"
+msgstr "Oder die dekodierten Daten sind kein lesbarer Text"
+
+msgid "[Press any key to close]"
+msgstr "[Beliebige Taste zum Schließen]"
+
+msgid "Run in terminal (%s)"
+msgstr "Im Terminal ausführen (%s)"
+
+msgid "Run in background (no window)"
+msgstr "Im Hintergrund ausführen (ohne Fenster)"
+
+msgid "Search the web for “%s”"
+msgstr "„%s“ im Web suchen"
+
+msgid "exact phrase"
+msgstr "exakte Wortfolge"
+
+msgid "Open in browser"
+msgstr "Im Browser öffnen"
+
+msgid "System command"
+msgstr "Systembefehl"
+
+msgid "Application"
+msgstr "Anwendung"
+
+msgid "Length"
+msgstr "Länge"
+
+msgid "Mass"
+msgstr "Masse"
+
+msgid "Time"
+msgstr "Zeit"
+
+msgid "Volume"
+msgstr "Volumen"
+
+msgid "Area"
+msgstr "Fläche"
+
+msgid "Speed"
+msgstr "Geschwindigkeit"
+
+msgid "Data size"
+msgstr "Datenmenge"
+
+msgid "Data rate"
+msgstr "Datenrate"
+
+msgid "Energy"
+msgstr "Energie"
+
+msgid "Power"
+msgstr "Leistung"
+
+msgid "Pressure"
+msgstr "Druck"
+
+msgid "Angle"
+msgstr "Winkel"
+
+msgid "Frequency"
+msgstr "Frequenz"
+
+msgid "Temperature"
+msgstr "Temperatur"
+
+msgid "Both"
+msgstr "Beides"
+
+msgid "Popup only"
+msgstr "Nur Popup"
+
+msgid "GNOME search only"
+msgstr "Nur GNOME-Suche"
+
+msgid "Display"
+msgstr "Anzeige"
+
+msgid "The popup is the PowerToys-Run-style window. In the GNOME search, results appear directly in the Super search."
+msgstr "Das Popup ist das Fenster im Stil von PowerToys Run. In der GNOME-Suche erscheinen die Ergebnisse direkt in der Super-Suche."
+
+msgid "System language"
+msgstr "Systemsprache"
+
+msgid "Language"
+msgstr "Sprache"
+
+msgid "Of the results and hints; applies to this window when reopened. Searching always works in English and German."
+msgstr "Für Ergebnisse und Hinweise; gilt für dieses Fenster nach erneutem Öffnen. Gesucht werden kann immer auf Deutsch und Englisch."
+
+msgid "Show Quick Run in"
+msgstr "Quick Run anzeigen in"
+
+msgid "Popup shortcut (e.g. <Alt>space, <Super>r)"
+msgstr "Tastenkürzel für das Popup (z. B. <Alt>space, <Super>r)"
+
+msgid "About Alt+Space"
+msgstr "Hinweis zu Alt+Leertaste"
+
+msgid "GNOME uses Alt+Space for the window menu. While the popup is active, that binding is removed temporarily and restored when Quick Run is disabled."
+msgstr "GNOME nutzt Alt+Leertaste fürs Fenstermenü. Solange das Popup aktiv ist, wird diese Belegung vorübergehend entfernt und beim Deaktivieren von Quick Run wiederhergestellt."
+
+msgid "Features"
+msgstr "Funktionen"
+
+msgid "Calculator & equations"
+msgstr "Rechner & Gleichungen"
+
+msgid "Unit conversion"
+msgstr "Einheiten umrechnen"
+
+msgid "Base64"
+msgstr "Base64"
+
+msgid "“b64 text” encodes, “b64d …” decodes, Base64 strings are detected automatically"
+msgstr "„b64 Text“ kodiert, „b64d …“ dekodiert, Base64-Zeichenketten werden automatisch erkannt"
+
+msgid "Apps"
+msgstr "Apps"
+
+msgid "Names and keywords in English and German"
+msgstr "Namen und Schlüsselwörter auf Deutsch und Englisch"
+
+msgid "Apps in the GNOME search too"
+msgstr "Apps auch in der GNOME-Suche"
+
+msgid "Off by default because GNOME already lists apps there; turn on for German and English names regardless of the system language"
+msgstr "Standardmäßig aus, weil GNOME dort schon Apps anzeigt; einschalten für deutsche und englische Namen unabhängig von der Systemsprache"
+
+msgid "System commands"
+msgstr "Systembefehle"
+
+msgid "Lock, suspend, log out, restart, power off (e.g. “shutdown” or “ausschalten”)"
+msgstr "Sperren, Bereitschaft, Abmelden, Neustart, Ausschalten (z. B. „shutdown“ oder „ausschalten“)"
+
+msgid "System commands in the GNOME search too"
+msgstr "Systembefehle auch in der GNOME-Suche"
+
+msgid "GNOME only knows the words of the system language"
+msgstr "GNOME selbst kennt nur die Begriffe der Systemsprache"
+
+msgid "Shell commands"
+msgstr "Shell-Befehle"
+
+msgid "With prefix, e.g. “> htop”"
+msgstr "Mit Präfix, z. B. „> htop“"
+
+msgid "Web search & URLs"
+msgstr "Websuche & URLs"
+
+msgid "With prefix, e.g. “? gnome extensions”, or an address like github.com"
+msgstr "Mit Präfix, z. B. „? gnome extensions“, oder eine Adresse wie github.com"
+
+msgid "Web search as the last popup suggestion"
+msgstr "Websuche als letzter Vorschlag im Popup"
+
+msgid "For every input"
+msgstr "Für jede Eingabe"
+
+msgid "Literal search"
+msgstr "Wörtliche Suche"
+
+msgid "Put text in \"double quotes\" to search for it literally: no calculator, conversion or detection, apps only by exact name, exact-phrase web search."
+msgstr "Text in \"doppelte Anführungszeichen\" setzen, um wörtlich danach zu suchen: kein Rechner, keine Umrechnung oder Erkennung, Apps nur nach exaktem Namen, Websuche nach exakter Wortfolge."
+
+msgid "Details"
+msgstr "Details"
+
+msgid "Search engine"
+msgstr "Suchmaschine"
+
+msgid "Custom URL"
+msgstr "Eigene URL"
+
+msgid "Search URL (%s = search term)"
+msgstr "Such-URL (%s = Suchbegriff)"
+
+msgid "Prefix for shell commands"
+msgstr "Präfix für Shell-Befehle"
+
+msgid "Prefix for web search"
+msgstr "Präfix für Websuche"
+
+msgid "Terminal (empty = automatic, e.g. ptyxis, kgx, kitty)"
+msgstr "Terminal (leer = automatisch, z. B. ptyxis, kgx, kitty)"
+
+msgid "Folder"
+msgstr "Ordner"
+
+msgid "File"
+msgstr "Datei"
+
+msgid "Open folder"
+msgstr "Ordner öffnen"
+
+msgid "↵ Run"
+msgstr "↵ Ausführen"
+
+msgid "Tab Complete"
+msgstr "Tab Vervollständigen"
+
+msgid "Ctrl+↵ Show in folder"
+msgstr "Strg+↵ Im Ordner zeigen"
+
+msgid "Ctrl+C Copy"
+msgstr "Strg+C Kopieren"
+
+msgid "Esc Close"
+msgstr "Esc Schließen"
+
+msgid "Files & folders"
+msgstr "Dateien & Ordner"
+
+msgid "Uses the GNOME search index (LocalSearch), the same one Files uses. “file …”/“datei …” finds files, “folder …”/“ordner …” folders, “~/” or “/” browses a path (Tab completes, Ctrl+Enter shows the item in its folder)."
+msgstr "Nutzt den GNOME-Suchindex (LocalSearch), denselben wie die Dateien-App. „datei …“/„file …“ findet Dateien, „ordner …“/„folder …“ Ordner, „~/“ oder „/“ durchsucht einen Pfad (Tab vervollständigt, Strg+Enter zeigt das Element im Ordner)."
+
+msgid "File and folder search"
+msgstr "Datei- und Ordnersuche"
+
+msgid "Without prefix in the popup"
+msgstr "Ohne Präfix im Popup"
+
+msgid "Matching files and folders appear below apps for every input"
+msgstr "Passende Dateien und Ordner erscheinen bei jeder Eingabe unter den Apps"
+
+msgid "Without prefix in the GNOME search"
+msgstr "Ohne Präfix in der GNOME-Suche"
+
+msgid "Prefix and path search always work there"
+msgstr "Präfix- und Pfadsuche funktionieren dort immer"
+
+msgid "Include hidden and technical folders"
+msgstr "Versteckte und technische Ordner einbeziehen"
+
+msgid "Dot folders, snap data, node_modules, caches"
+msgstr "Punkt-Ordner, Snap-Daten, node_modules, Caches"
+
+msgid "GNOME’s own search results"
+msgstr "GNOMEs eigene Suchergebnisse"
+
+msgid "Switch off what Quick Run already covers. These are system settings (the same as Settings → Search) and stay as set after Quick Run is disabled."
+msgstr "Schalte ab, was Quick Run schon abdeckt. Das sind Systemeinstellungen (wie unter Einstellungen → Suche) und bleiben so, auch wenn Quick Run deaktiviert wird."
+
+msgid "GNOME app results"
+msgstr "GNOME-App-Ergebnisse"
+
+msgid "Built in, not switchable in GNOME. When off, Quick Run shows apps and system actions in English and German instead, as long as it is enabled and shown in the GNOME search."
+msgstr "Fest eingebaut, in GNOME nicht abschaltbar. Wenn aus, zeigt Quick Run stattdessen Apps und Systemaktionen auf Deutsch und Englisch – solange Quick Run aktiv ist und in der GNOME-Suche erscheint."
+
+msgid "External search providers"
+msgstr "Externe Suchanbieter"
+
+msgid "GNOME’s master switch for all providers above (not the app results)"
+msgstr "Hauptschalter von GNOME für alle Anbieter oben (nicht die App-Ergebnisse)"
+
+msgid "Quick Run calculates too"
+msgstr "Quick Run rechnet auch"
+
+msgid "Quick Run finds files and folders too"
+msgstr "Quick Run findet auch Dateien und Ordner"
+
+msgid "Enter to insert"
+msgstr "Enter zum Einfügen"
+
+msgid "Recently used"
+msgstr "Zuletzt benutzt"
+
+msgid "Calculate, apps, files …   :emoji   ~/path   > command   ? web"
+msgstr "Rechnen, Apps, Dateien …   :Emoji   ~/Pfad   > Befehl   ? Web"
+
+msgid "Emoji"
+msgstr "Emoji"
+
+msgid "“:fire” or “:feuer” finds 🔥, “:” alone shows recently used ones. Names in English and German"
+msgstr "„:feuer“ oder „:fire“ findet 🔥, „:“ allein zeigt die zuletzt benutzten. Namen auf Deutsch und Englisch"
+
+msgid "Insert emoji directly"
+msgstr "Emoji direkt einfügen"
+
+msgid "Pastes into the window you were typing in instead of only copying (Ctrl+V, or Ctrl+Shift+V in terminals)"
+msgstr "Fügt es in das Fenster ein, in dem du gerade getippt hast, statt es nur zu kopieren (Strg+V, in Terminals Strg+Umschalt+V)"
+
+msgid "Prefix for emoji search"
+msgstr "Präfix für die Emoji-Suche"
+

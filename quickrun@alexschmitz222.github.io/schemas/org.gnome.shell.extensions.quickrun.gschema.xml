@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <enum id="org.gnome.shell.extensions.quickrun.Mode">
+    <value nick="search" value="0"/>
+    <value nick="popup" value="1"/>
+    <value nick="both" value="2"/>
+  </enum>
+  <schema id="org.gnome.shell.extensions.quickrun" path="/org/gnome/shell/extensions/quickrun/">
+    <key name="mode" enum="org.gnome.shell.extensions.quickrun.Mode">
+      <default>'both'</default>
+      <summary>Where Quick Run appears (GNOME search, popup or both)</summary>
+    </key>
+    <key name="language" type="s">
+      <default>''</default>
+      <summary>Language of the extension ('' = system language)</summary>
+    </key>
+    <key name="popup-shortcut" type="as">
+      <default><![CDATA[['<Alt>space']]]></default>
+      <summary>Shortcut that opens the popup</summary>
+    </key>
+    <key name="freed-wm-bindings" type="as">
+      <default>[]</default>
+      <summary>Internal: window-menu shortcuts removed temporarily, restored on disable</summary>
+    </key>
+    <key name="enable-calculator" type="b"><default>true</default><summary>Calculator and equations</summary></key>
+    <key name="enable-units" type="b"><default>true</default><summary>Unit conversion</summary></key>
+    <key name="enable-base64" type="b"><default>true</default><summary>Base64 encode/decode</summary></key>
+    <key name="enable-apps" type="b"><default>true</default><summary>Apps</summary></key>
+    <key name="enable-system" type="b"><default>true</default><summary>System commands</summary></key>
+    <key name="enable-shell" type="b"><default>true</default><summary>Shell commands</summary></key>
+    <key name="enable-web" type="b"><default>true</default><summary>Web search and URLs</summary></key>
+    <key name="apps-in-search" type="b">
+      <default>false</default>
+      <summary>Show Quick Run app results in the GNOME search too</summary>
+    </key>
+    <key name="system-in-search" type="b">
+      <default>true</default>
+      <summary>Show Quick Run system commands in the GNOME search too</summary>
+    </key>
+    <key name="enable-files" type="b"><default>true</default><summary>File and folder search</summary></key>
+    <key name="files-auto" type="b">
+      <default>true</default>
+      <summary>Show matching files and folders in the popup without a prefix</summary>
+    </key>
+    <key name="files-in-search" type="b">
+      <default>false</default>
+      <summary>Show files and folders without a prefix in the GNOME search too</summary>
+    </key>
+    <key name="files-show-hidden" type="b">
+      <default>false</default>
+      <summary>Include hidden folders, snap data and node_modules</summary>
+    </key>
+    <key name="hide-gnome-apps" type="b">
+      <default>false</default>
+      <summary>Hide GNOME's built-in app results in the search (Quick Run's appear instead)</summary>
+    </key>
+    <key name="enable-emoji" type="b"><default>true</default><summary>Emoji search</summary></key>
+    <key name="emoji-prefix" type="s"><default>':'</default><summary>Prefix for emoji search</summary></key>
+    <key name="emoji-paste" type="b">
+      <default>false</default>
+      <summary>Insert the emoji into the previously focused window instead of only copying it</summary>
+    </key>
+    <key name="emoji-recent" type="as">
+      <default>[]</default>
+      <summary>Recently used emoji (newest first)</summary>
+    </key>
+    <key name="web-fallback" type="b">
+      <default>true</default>
+      <summary>Always offer a web search as the last popup entry</summary>
+    </key>
+    <key name="shell-prefix" type="s"><default>'&gt;'</default><summary>Prefix for shell commands</summary></key>
+    <key name="web-prefix" type="s"><default>'?'</default><summary>Prefix for web search</summary></key>
+    <key name="web-search-url" type="s">
+      <default>'https://duckduckgo.com/?q=%s'</default>
+      <summary>Search engine URL, %s is replaced by the search term</summary>
+    </key>
+    <key name="terminal" type="s">
+      <default>''</default>
+      <summary>Terminal for shell commands (empty = automatic)</summary>
+    </key>
+  </schema>
+</schemalist>

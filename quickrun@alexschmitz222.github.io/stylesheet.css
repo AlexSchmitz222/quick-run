@@ -1,0 +1,82 @@
+.quickrun-backdrop {
+  background-color: rgba(0, 0, 0, 0.12);
+}
+
+.quickrun-panel {
+  background-color: rgba(30, 30, 34, 0.96);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  border-radius: 18px;
+  padding: 10px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+  spacing: 6px;
+}
+
+.quickrun-entry {
+  font-size: 18pt;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background-color: rgba(255, 255, 255, 0.07);
+  border: none;
+  color: #ffffff;
+  caret-color: #ffffff;
+  selection-background-color: rgba(53, 132, 228, 0.6);
+}
+
+.quickrun-entry:focus {
+  box-shadow: inset 0 0 0 2px rgba(53, 132, 228, 0.8);
+}
+
+.quickrun-entry StLabel.hint-text {
+  color: rgba(255, 255, 255, 0.40);
+}
+
+.quickrun-entry-icon {
+  icon-size: 20px;
+  padding-right: 10px;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.quickrun-list {
+  spacing: 2px;
+}
+
+.quickrun-row {
+  border-radius: 10px;
+  padding: 8px 12px;
+  color: #ffffff;
+}
+
+.quickrun-row:hover,
+.quickrun-row:selected {
+  background-color: rgba(255, 255, 255, 0.09);
+}
+
+.quickrun-row:selected {
+  background-color: rgba(53, 132, 228, 0.45);
+}
+
+.quickrun-row-emoji {
+  font-size: 22px;
+  width: 28px;
+  text-align: center;
+}
+
+.quickrun-row-box {
+  spacing: 14px;
+}
+
+.quickrun-row-title {
+  font-size: 12.5pt;
+  font-weight: bold;
+}
+
+.quickrun-row-subtitle {
+  font-size: 9.5pt;
+  color: rgba(255, 255, 255, 0.60);
+}
+
+.quickrun-hint {
+  font-size: 8.5pt;
+  color: rgba(255, 255, 255, 0.40);
+  padding: 2px 8px 0 8px;
+}

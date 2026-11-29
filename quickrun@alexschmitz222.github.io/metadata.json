@@ -1,0 +1,9 @@
+{
+  "uuid": "quickrun@alexschmitz222.github.io",
+  "name": "Quick Run",
+  "description": "A PowerToys-Run-style launcher: calculator and equation solver, unit conversion, Base64, apps, system commands, shell commands (>) and web search (?). As its own popup (Alt+Space) and/or in the GNOME search. Searches in English and German.",
+  "shell-version": ["50"],
+  "settings-schema": "org.gnome.shell.extensions.quickrun",
+  "gettext-domain": "quickrun@alexschmitz222.github.io",
+  "version": 1
+}

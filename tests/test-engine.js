@@ -1,0 +1,95 @@
+// Run: gjs -m tests/test-engine.js
+import {calculate, convertBase} from '../quickrun@alexschmitz222.github.io/lib/calc.js';
+import {convertUnits} from '../quickrun@alexschmitz222.github.io/lib/units.js';
+import {base64Query, encodeBase64, decodeBase64} from '../quickrun@alexschmitz222.github.io/lib/codec.js';
+import {setTranslator, catalogTranslator, parseMo} from '../quickrun@alexschmitz222.github.io/lib/i18n.js';
+import GLib from 'gi://GLib';
+
+let fail = 0;
+const [, mo] = GLib.file_get_contents(GLib.build_filenamev([GLib.path_get_dirname(GLib.path_get_dirname(
+    GLib.filename_from_uri(import.meta.url)[0])), 'quickrun@alexschmitz222.github.io', 'locale', 'de', 'LC_MESSAGES',
+    'quickrun@alexschmitz222.github.io.mo']));
+const [deGettext] = catalogTranslator(parseMo(mo));
+setTranslator(deGettext, undefined, 'de');
+print('--- Deutsch');
+function check(label, got, want) {
+    const ok = got === want;
+    if (!ok) fail++;
+    print(`${ok ? 'ok  ' : 'FAIL'} ${label.padEnd(28)} → ${got}${ok ? '' : `   (erwartet: ${want})`}`);
+}
+const c = s => { try { return calculate(s)?.text ?? null; } catch (e) { return 'ERR: ' + e.message; } };
+const u = s => convertUnits(s)?.text ?? null;
+
+check('2+3*4', c('2+3*4'), '14');
+check('2^10', c('2^10'), '1024');
+check('-2^2', c('-2^2'), '-4');
+check('(1+2)(3+4)', c('(1+2)(3+4)'), '21');
+check('2pi', c('2pi'), '6.28318530718');
+check('sqrt(2)', c('sqrt(2)'), '1.41421356237');
+check('sin(30°)', c('sin(30°)'), '0.5');
+check('sin(pi/2)', c('sin(pi/2)'), '1');
+check('3,5*2', c('3,5*2'), '7');
+check('max(1,5)', c('max(1,5)'), '5');
+check('5!', c('5!'), '120');
+check('200+15%', c('200+15%'), '230');
+check('15% * 80', c('15% * 80'), '12');
+check('log(100)', c('log(100)'), '2');
+check('ln e', c('ln e'), '1');
+check('10 mod 3', c('10 mod 3'), '1');
+check('0xff + 1', c('0xff + 1'), '256');
+check('1/3', c('1/3'), '0.333333333333');
+check('0.1+0.2', c('0.1+0.2'), '0.3');
+check('42 (kein Ergebnis)', c('42'), null);
+check('firefox (kein Ergebnis)', c('firefox'), null);
+check('2x+3=11', c('2x+3=11'), 'x = 4');
+check('x^2=4', c('x^2=4'), 'x = -2;  x = 2');
+check('x^2-2x+1=0', c('x^2-2x+1=0'), 'x = 1');
+check('x^2=-1', c('x^2=-1'), 'Keine reelle Lösung');
+check('3y-7=2y+5', c('3y-7=2y+5'), 'y = 12');
+check('2^x=1024', c('2^x=1024'), 'x = 10');
+check('x^3-6x^2+11x-6=0', c('x^3-6x^2+11x-6=0'), 'x = 1;  x = 2;  x = 3');
+check('1/x=0', c('1/x=0'), 'Keine reelle Lösung');
+check('2(x+1)=2x+2', c('2(x+1)=2x+2'), 'Für alle x erfüllt');
+check('1,5x=3', c('1,5x=3'), 'x = 2');
+check('x+y=3', c('x+y=3'), 'ERR: Mehrere Unbekannte (x, y)');
+check('255 in hex', convertBase('255 in hex'), '0xFF');
+check('0b1010 in dec', convertBase('0b1010 in dec'), '10');
+check('5 km in mi', u('5 km in mi'), '3.10685596119 mi');
+check('100 °F in °C', u('100 °F in °C'), '37.7777777778 °C');
+check('0 C in F', u('0 C in F'), '32 °F');
+check('3,5 GiB in MB', u('3,5 GiB in MB'), '3758,096384 MB');
+check('100 km/h in mph', u('100 km/h in mph'), '62.1371192237 mph');
+check('1 kWh in kcal', u('1 kWh in kcal'), '860.420650096 kcal');
+check('8 Mbit in MB', u('8 Mbit in MB'), '1 MB');
+check('90 grad in rad', u('90 grad in rad'), '1.57079632679 rad');
+check('5 km in kg (falsch)', u('5 km in kg'), null);
+check('2 Stunden in min', u('2 Stunden in min'), '120 min');
+
+check('1 kilogram in pfund', u('1 kilogram in pfund'), '2 pfund');
+check('3 meters to cm', u('3 meters to cm'), '300 cm');
+check('Detail übersetzt', convertUnits('5 km in m').detail, '5 km = 5000 m  ·  Länge');
+
+print('--- Base64');
+const b = s => { const r = base64Query(s); return r ? JSON.stringify(r) : null; };
+check('encode hällo', encodeBase64('hällo'), 'aMOkbGxv');
+check('decode aMOkbGxv', decodeBase64('aMOkbGxv'), 'hällo');
+check('decode url-safe ohne =', decodeBase64('aGFsbG8gV2VsdD8_'), 'hallo Welt??'.slice(0, 11) + '?');
+check('decode binär → null', decodeBase64('/w=='), null);
+check('b64 "a b"', base64Query('b64 "a b"').encoded, 'YSBi');
+check('base64 encode text', base64Query('base64 encode Hallo Welt').encoded, 'SGFsbG8gV2VsdA==');
+check('b64d SGFsbG8=', base64Query('b64d SGFsbG8=').decoded, 'Hallo');
+check('base64 dekodieren', base64Query('base64 dekodieren SGFsbG8=').decoded, 'Hallo');
+check('auto SGFsbG8gV2VsdA==', base64Query('SGFsbG8gV2VsdA==')?.decoded, 'Hallo Welt');
+check('auto: Wort ist kein b64', b('firefoxx'), null);
+check('auto: Zahl ist kein b64', b('12345678'), null);
+check('b64d Müll', base64Query('b64d %%%').decoded, null);
+
+print('--- English');
+setTranslator();
+check('x^2=-1 (en)', c('x^2=-1'), 'No real solution');
+check('2(x+1)=2x+2 (en)', c('2(x+1)=2x+2'), 'True for every x');
+check('x+y=3 (en)', c('x+y=3'), 'ERR: More than one unknown (x, y)');
+check('detail (en)', convertUnits('5 km in m').detail, '5 km = 5000 m  ·  Length');
+check('1 hour to minutes', u('1 hour to minutes'), '60 minutes');
+
+print(fail ? `\n${fail} Fehler` : '\nAlles ok');

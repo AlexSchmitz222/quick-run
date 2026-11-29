@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# GNOME-Shell-Extension: build artifacts
+*.zip
+*.shell-extension.zip
+quickrun@alexschmitz222.github.io/schemas/gschemas.compiled
+
+# Compiled translations (built by tools/i18n.py compile)
+quickrun@alexschmitz222.github.io/locale/
+
+# Editor / OS
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store

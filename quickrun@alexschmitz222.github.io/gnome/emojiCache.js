@@ -6,7 +6,8 @@
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 
-import {EmojiIndex, dictSources} from './emoji.js';
+import {EmojiIndex} from '../core/emoji.js';
+import {dictSources} from './emojiDict.js';
 
 export const CACHE_VERSION = 2; // bump when buildEntries() output changes
 
@@ -28,7 +29,7 @@ function isCurrent(data) {
 export class EmojiStore {
     /** @param {string} extensionPath */
     constructor(extensionPath) {
-        this._builder = GLib.build_filenamev([extensionPath, 'lib', 'emojiBuild.js']);
+        this._builder = GLib.build_filenamev([extensionPath, 'gnome', 'emojiBuild.js']);
         this._cache = GLib.build_filenamev([GLib.get_user_cache_dir(), 'quickrun', `emoji-v${CACHE_VERSION}.json`]);
         this._index = null;
         this._pending = null;

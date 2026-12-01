@@ -24,8 +24,8 @@ function makeRow(Cls, props) {
 
 import {ExtensionPreferences} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
-import {N_, _} from './lib/i18n.js';
-import {LANGUAGE_NAMES, applyLanguage, availableLanguages} from './lib/language.js';
+import {N_, _} from './core/i18n.js';
+import {LANGUAGE_NAMES, applyLanguage, availableLanguages} from './gnome/language.js';
 
 const MODES = [
     ['both', N_('Both')],

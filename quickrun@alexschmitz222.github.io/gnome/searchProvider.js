@@ -13,7 +13,7 @@ import St from 'gi://St';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
-import {_} from './i18n.js';
+import {_} from '../core/i18n.js';
 
 function emojiActor(emoji, size) {
     return new St.Label({

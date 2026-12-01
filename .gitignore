@@ -17,3 +17,6 @@ quickrun@alexschmitz222.github.io/locale/
 *~
 .DS_Store
 build/
+
+# Node
+node_modules/

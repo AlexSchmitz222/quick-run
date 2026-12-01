@@ -1,12 +1,14 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// Run: dbus-run-session -- gjs -m tests/test-media.js
-// (own session bus, so real players are not touched; starts tests/fake-mpris-player.js)
+// GNOME adapter: MPRIS over D-Bus with a fake player.
+// Run: dbus-run-session -- gjs -m tests/gnome/media.js
+// (own session bus, so real players are not touched; starts tests/gnome/fake-mpris-player.js)
 
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
-import {callPlayer, listPlayers, parseMediaCommand, parseSpotifyQuery, spotifySearchUri}
-    from '../quickrun@alexschmitz222.github.io/lib/media.js';
+import {parseMediaCommand, parseSpotifyQuery, spotifySearchUri}
+    from '../../quickrun@alexschmitz222.github.io/core/media.js';
+import {callPlayer, listPlayers} from '../../quickrun@alexschmitz222.github.io/gnome/mpris.js';
 
 let fail = 0;
 const check = (label, got, want) => {

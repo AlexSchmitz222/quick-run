@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// Run: gjs -m tests/test-emoji.js   (needs /usr/share/ibus/dicts/emoji-{en,de}.dict)
-import {EmojiIndex, buildEntries} from '../quickrun@alexschmitz222.github.io/lib/emoji.js';
+// GNOME adapter: emoji names from the ibus dictionaries + search over them.
+// Run: gjs -m tests/gnome/emoji.js   (needs /usr/share/ibus/dicts/emoji-{en,de}.dict)
+import {EmojiIndex} from '../../quickrun@alexschmitz222.github.io/core/emoji.js';
+import {buildEntries} from '../../quickrun@alexschmitz222.github.io/gnome/emojiDict.js';
 
 let fail = 0;
 const check = (label, got, want) => {

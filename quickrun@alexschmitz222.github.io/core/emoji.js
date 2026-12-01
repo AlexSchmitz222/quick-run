@@ -1,82 +1,28 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// Emoji search for ":name" queries, using the CLDR emoji names that ibus ships
-// (/usr/share/ibus/dicts/emoji-<lang>.dict). English and German are merged so
-// ":thumbs" and ":daumen" both work, whatever the UI language.
+// Emoji search for ":name" queries over CLDR emoji names in English and German,
+// so ":thumbs" and ":daumen" both work whatever the UI language.
 //
-// The .dict files are a serialized GVariant "(sqv)": magic "IBusEmojiData",
-// version, and an "av" whose items are
-//   ('IBusEmojiData', a{sv}, emoji, uint32 n, <n annotations…>, description, category)
-// They are parsed here directly; IBus.EmojiData.load() frees its objects too early in GJS.
+// Reading the names is the adapter's job (GNOME: gnome/emojiDict.js reads the
+// ibus dictionaries); this module merges them and searches.
 //
-// Only uses GLib/Gio, so it can be tested with `gjs -m`. lib/emojiCache.js builds
-// the JSON cache in a separate process, so the shell never parses the dictionaries.
+// Pure ES module (no gi:// imports): runs under GJS and node.
 
-import Gio from 'gi://Gio';
-import GLib from 'gi://GLib';
-
-const DICT_DIRS = ['/usr/share/ibus/dicts', '/usr/local/share/ibus/dicts'];
-const LANGS = ['en', 'de'];
 const SKIN_TONE = /[\u{1F3FB}-\u{1F3FF}]/u;
-
-function findDict(lang) {
-    for (const dir of DICT_DIRS) {
-        const path = `${dir}/emoji-${lang}.dict`;
-        if (GLib.file_test(path, GLib.FileTest.EXISTS))
-            return path;
-    }
-    return null;
-}
-
-/** @returns {Array<{emoji:string, description:string, annotations:string[], category:string}>} */
-export function parseDict(path) {
-    const [, bytes] = GLib.file_get_contents(path);
-    const root = GLib.Variant.new_from_bytes(new GLib.VariantType('(sqv)'), new GLib.Bytes(bytes), false);
-    if (root.get_child_value(0).get_string()[0] !== 'IBusEmojiData')
-        throw new Error(`${path}: not an ibus emoji dictionary`);
-    const list = root.get_child_value(2).get_variant();
-    const out = [];
-    for (let i = 0; i < list.n_children(); i++) {
-        const item = list.get_child_value(i).get_variant();
-        const str = k => item.get_child_value(k).get_string()[0];
-        const n = item.get_child_value(3).get_uint32();
-        const annotations = [];
-        for (let a = 0; a < n; a++)
-            annotations.push(str(4 + a));
-        out.push({
-            emoji: str(2),
-            annotations,
-            description: str(4 + n),
-            category: str(5 + n),
-        });
-    }
-    return out;
-}
 
 function norm(s) {
     return s.toLowerCase().replace(/[_\-:]+/g, ' ').replace(/\s+/g, ' ').trim();
 }
 
-/** Source files and their mtimes; the cache is rebuilt when they change. */
-export function dictSources(langs = LANGS) {
-    return langs.map(lang => findDict(lang)).filter(Boolean).map(path => {
-        let mtime = 0;
-        try {
-            mtime = Gio.File.new_for_path(path).query_info('time::modified', 0, null)
-                .get_attribute_uint64('time::modified');
-        } catch {}
-        return {path, mtime};
-    });
-}
-
-/** Reads the dictionaries (slow, ~0.5 s): run this outside the shell. */
-export function buildEntries(langs = LANGS) {
+/**
+ * Merges dictionary items of several languages into index entries.
+ * @param {Object<string, Array<{emoji, description, annotations}>>} itemsByLang -
+ *   e.g. {en: [...], de: [...]} as read from the CLDR/ibus dictionaries
+ */
+export function mergeEmojiItems(itemsByLang) {
     const byEmoji = new Map();
-    for (const lang of langs) {
-        const path = findDict(lang);
-        if (!path)
-            continue;
-        for (const it of parseDict(path)) {
+    for (const [lang, items] of Object.entries(itemsByLang)) {
+        for (const it of items) {
             let e = byEmoji.get(it.emoji);
             if (!e) {
                 e = {emoji: it.emoji, names: {}, terms: new Set(), skinTone: SKIN_TONE.test(it.emoji)};

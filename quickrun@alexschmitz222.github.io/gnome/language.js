@@ -5,7 +5,7 @@
 
 import GLib from 'gi://GLib';
 
-import {catalogTranslator, parseMo, setTranslator} from './i18n.js';
+import {catalogTranslator, parseMo, setTranslator} from '../core/i18n.js';
 
 /** Source language of all strings. */
 export const SOURCE_LANGUAGE = 'en';

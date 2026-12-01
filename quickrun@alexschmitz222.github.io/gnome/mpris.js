@@ -1,63 +1,17 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// Media player control via MPRIS (Spotify, Firefox, Rhythmbox, VLC, … – every
-// player that registers org.mpris.MediaPlayer2.* on the session bus) and
-// Spotify search through spotify: URIs.
-//
-// Only uses Gio/GLib, so parsing and player discovery can be tested with `gjs -m`.
+// GNOME adapter: MPRIS players on the session bus via Gio (platform.media).
 
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
+
+import {sortPlayers} from '../core/media.js';
 
 const MPRIS_PREFIX = 'org.mpris.MediaPlayer2.';
 const MPRIS_PATH = '/org/mpris/MediaPlayer2';
 const PLAYER_IFACE = 'org.mpris.MediaPlayer2.Player';
 
 Gio._promisify(Gio.DBusConnection.prototype, 'call');
-
-// Words in English and German. A command matches when the input is the word
-// itself or a prefix of it with at least 3 letters ("pau" → pause).
-export const COMMANDS = [
-    {action: 'PlayPause', words: ['play pause', 'playpause', 'toggle', 'abspielen pause']},
-    {action: 'Play', words: ['play', 'abspielen', 'wiedergabe', 'resume', 'fortsetzen']},
-    {action: 'Pause', words: ['pause', 'pausieren', 'anhalten']},
-    {action: 'Stop', words: ['stop', 'stopp', 'stoppen']},
-    {action: 'Next', words: ['next', 'skip', 'weiter', 'nächster', 'nächstes', 'naechster', 'vor', 'next track', 'nächster titel']},
-    {action: 'Previous', words: ['previous', 'prev', 'back', 'zurück', 'zurueck', 'vorheriger', 'vorheriges', 'letzter titel']},
-    {action: 'Status', words: ['media', 'medien', 'music', 'musik', 'player', 'song', 'now playing', 'was läuft', 'track', 'titel']},
-];
-
-/** @returns {string|null} the MPRIS action for a query, or null */
-export function parseMediaCommand(query) {
-    const q = query.trim().toLowerCase().replace(/\s+/g, ' ');
-    if (q.length < 3)
-        return null;
-    for (const c of COMMANDS) {
-        if (c.words.includes(q))
-            return c.action;
-    }
-    for (const c of COMMANDS) {
-        if (c.words.some(w => w.startsWith(q)))
-            return c.action;
-    }
-    return null;
-}
-
-const SPOTIFY_RE = /^(?:sp|spotify)\s+(.+)$/is;
-
-/** "sp daft punk" → "daft punk", else null */
-export function parseSpotifyQuery(query) {
-    const m = SPOTIFY_RE.exec(query.trim());
-    return m ? m[1].trim() : null;
-}
-
-export function spotifySearchUri(text) {
-    return `spotify:search:${encodeURIComponent(text)}`;
-}
-
-export function spotifyWebUri(text) {
-    return `https://open.spotify.com/search/${encodeURIComponent(text)}`;
-}
 
 function unpack(v) {
     return v?.recursiveUnpack?.() ?? v;
@@ -102,8 +56,7 @@ export async function listPlayers(cancellable = null) {
             // player vanished or does not answer: skip it
         }
     }
-    const rank = {Playing: 0, Paused: 1, Stopped: 2};
-    return players.sort((a, b) => (rank[a.status] ?? 3) - (rank[b.status] ?? 3));
+    return sortPlayers(players);
 }
 
 /** Calls an MPRIS player method (Play, Pause, PlayPause, Stop, Next, Previous). */

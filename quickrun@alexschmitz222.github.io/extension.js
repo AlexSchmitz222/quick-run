@@ -8,11 +8,12 @@ import Shell from 'gi://Shell';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 
-import {Engine} from './lib/engine.js';
-import {setTranslator} from './lib/i18n.js';
-import {applyLanguage} from './lib/language.js';
-import {QuickRunPopup} from './lib/popup.js';
-import {QuickRunSearchProvider, SECTIONS} from './lib/searchProvider.js';
+import {Engine} from './core/engine.js';
+import {setTranslator} from './core/i18n.js';
+import {applyLanguage} from './gnome/language.js';
+import {GnomePlatform} from './gnome/platform.js';
+import {QuickRunPopup} from './gnome/popup.js';
+import {QuickRunSearchProvider, SECTIONS} from './gnome/searchProvider.js';
 
 const WM_SCHEMA = 'org.gnome.desktop.wm.keybindings';
 const WM_KEY = 'activate-window-menu';
@@ -21,7 +22,9 @@ export default class QuickRunExtension extends Extension {
     enable() {
         this._settings = this.getSettings();
         applyLanguage(this, this._settings.get_string('language'));
-        this._engine = new Engine(this._settings, this.path);
+        // desktop-neutral core (core/) + GNOME adapter (gnome/), see core/platform.js
+        this._platform = new GnomePlatform(this._settings, this.path);
+        this._engine = new Engine(this._platform);
         this._popup = null;
         this._providers = null;
         this._keybound = false;
@@ -67,6 +70,8 @@ export default class QuickRunExtension extends Extension {
         }
         this._engine?.destroy();
         this._engine = null;
+        this._platform?.destroy();
+        this._platform = null;
         this._settings = null;
         setTranslator();
     }
@@ -89,7 +94,7 @@ export default class QuickRunExtension extends Extension {
 
         // The popup also backs the "click on the Quick Run header" action, so it
         // is created whenever anything is enabled; only the shortcut depends on mode.
-        this._popup ??= new QuickRunPopup(this._engine);
+        this._popup ??= new QuickRunPopup(this._engine, this._platform);
         if (wantPopup)
             this._bindKey();
         else

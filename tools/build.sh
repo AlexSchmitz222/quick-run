@@ -17,6 +17,6 @@ glib-compile-schemas --strict "$EXT/schemas"
 if [ "${1:-}" = "pack" ]; then
     mkdir -p "$REPO/build"
     gnome-extensions pack "$EXT" --force --out-dir="$REPO/build" \
-        --schema="schemas/${SCHEMA#./}" --extra-source=lib --extra-source=icons --extra-source=locale
+        --schema="schemas/${SCHEMA#./}" --extra-source=core --extra-source=gnome --extra-source=icons --extra-source=locale
     echo "build/$UUID.shell-extension.zip"
 fi

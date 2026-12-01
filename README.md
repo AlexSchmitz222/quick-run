@@ -158,40 +158,56 @@ German, independent of this setting.
 
 ## Development
 
+Quick Run is split into a **desktop-neutral core** and a **GNOME frontend**, so the
+logic can be reused for another desktop (e.g. a KDE Plasma KRunner plugin) by writing
+only a new adapter and UI.
+
+- `core/` – plain ES modules without `gi://` or `resource://` imports. They run under
+  GJS and node. Everything the core needs from the desktop goes through one injected
+  `platform` object; its contract is documented in [`core/platform.js`](quickrun@alexschmitz222.github.io/core/platform.js)
+  (`missingMembers()` checks an adapter against it).
+- `gnome/` – the GNOME Shell adapter (`platform.js`: Gio, Shell, St, Clutter) and the
+  GNOME UI (popup, search sections, preferences helpers).
+
 ```
 quickrun@alexschmitz222.github.io/
-  extension.js        enable/disable, shortcut, search provider, hiding GNOME's app results
-  prefs.js            preferences window (libadwaita)
-  lib/engine.js       turns a query into results, shared by popup and search provider
-  lib/popup.js        the popup
-  lib/searchProvider.js  GNOME search sections
-  lib/files.js        file/folder search (LocalSearch, find, path browsing)
-  lib/emojiCache.js   loads the emoji index, builds the cache in a background process
-  lib/emojiBuild.js   cache builder (run as `gjs -m`)
-  lib/calc.js         parser, evaluator, equation solver      ┐
-  lib/units.js        unit conversion                         │
-  lib/codec.js        Base64                                  │ pure modules,
-  lib/fileQuery.js    file query parsing, SPARQL, ranking     │ testable with gjs -m
-  lib/emoji.js        ibus emoji dictionaries, emoji search   │
-  lib/moLookup.js     single lookups in gettext .mo files     │
-  lib/media.js        MPRIS players, Spotify search URIs      │
-  lib/i18n.js         gettext helpers                         ┘
-  lib/language.js     language setting (system or override)
-  schemas/            GSettings schema
-po/                   translations
-tests/                gjs -m tests/test-*.js
+  extension.js          GNOME: enable/disable, shortcut, search sections, app-grid merge,
+                        other extensions' providers
+  prefs.js              GNOME: preferences window (libadwaita)
+  core/                 desktop-neutral, node-testable
+    engine.js           query → ranked results (routing, help, calculator, web, shell,
+                        system commands, music, emoji, apps, files)
+    platform.js         the adapter contract
+    apps.js             bilingual app terms (.desktop + gettext catalogs) and ranking
+    files.js            file/folder search: merging, filtering, ranking, path browsing
+    emoji.js            emoji index and search (names merged from several languages)
+    media.js            media commands (en/de), Spotify URIs
+    calc.js units.js codec.js fileQuery.js moLookup.js i18n.js
+  gnome/                GNOME Shell
+    platform.js         the adapter: clipboard, paste, apps, files, emoji, media, system
+    popup.js            the popup
+    searchProvider.js   GNOME search sections
+    mpris.js            MPRIS players over D-Bus (Gio)
+    emojiDict.js        reads the ibus emoji dictionaries
+    emojiCache.js       emoji JSON cache, built by emojiBuild.js in a background process
+    language.js         language setting (system or override)
+  schemas/              GSettings schema
+po/                     translations
+tests/
+  core/                 node --test: core modules and the engine with a fake adapter
+                        (fakePlatform.js shows what a new frontend has to provide)
+  gnome/                gjs: ibus dictionaries, LocalSearch index, MPRIS with a fake player
 tools/
-  build.sh            compile schema and translations; "pack" builds the zip
-  i18n.py             check and compile translations
+  build.sh              compile schema and translations; "pack" builds the zip
+  i18n.py               check and compile translations
+  test.sh               all tests (node + gjs)
 ```
 
 **Tests**:
 
 ```sh
-gjs -m tests/test-engine.js     # calculator, equations, units, Base64, translations
-gjs -m tests/test-files.js      # file query parsing, ranking, real LocalSearch index
-gjs -m tests/test-emoji.js      # emoji search (needs the ibus dictionaries)
-dbus-run-session -- gjs -m tests/test-media.js   # MPRIS with a fake player on a private bus
+npm test                # core under node (no GNOME needed)
+tools/test.sh           # core + GNOME adapter tests
 ```
 
 **Package**: `tools/build.sh pack` creates `build/<uuid>.shell-extension.zip`.

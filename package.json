@@ -1,0 +1,11 @@
+{
+  "name": "quick-run",
+  "private": true,
+  "description": "Quick Run – launcher for GNOME Shell with a desktop-neutral core",
+  "license": "GPL-2.0-or-later",
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/core/",
+    "test:all": "tools/test.sh"
+  }
+}

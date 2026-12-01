@@ -6,7 +6,7 @@
 
 import GLib from 'gi://GLib';
 import System from 'system';
-import {buildEntries, dictSources} from './emoji.js';
+import {buildEntries, dictSources} from './emojiDict.js';
 import {CACHE_VERSION} from './emojiCache.js';
 
 const [out] = ARGV;

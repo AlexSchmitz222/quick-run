@@ -1,28 +1,23 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// Turns a query string into a ranked list of results. Shared by the overview
-// search provider and the popup.
+// Turns a query string into a ranked list of results. Shared by every frontend
+// (GNOME: overview search sections and popup). All desktop access goes through
+// the injected platform adapter (see platform.js).
 //
 // Result shape:
-//   { id, title, subtitle, icon: string|Gio.Icon, score, activate(), copy? }
-
-import Clutter from 'gi://Clutter';
-import GLib from 'gi://GLib';
-import Gio from 'gi://Gio';
-import Shell from 'gi://Shell';
-import St from 'gi://St';
-
-import * as Main from 'resource:///org/gnome/shell/ui/main.js';
+//   { id, title, subtitle, icon (opaque), score, activate(), copy?, section?,
+//     fill?, emoji?, completion?, activateAlt?, keepOverview? }
+//
+// Pure ES module (no gi:// imports): runs under GJS and node.
 
 import {calculate, convertBase, looksLikeMath, CalcError} from './calc.js';
 import {convertUnits} from './units.js';
 import {base64Query} from './codec.js';
 import {parseFileQuery, unquote} from './fileQuery.js';
-import {FileSearch} from './files.js';
+import {FileFinder} from './files.js';
 import {_, N_, format, uiLanguage} from './i18n.js';
-import {EmojiStore} from './emojiCache.js';
-import {MoFile} from './moLookup.js';
-import {callPlayer, listPlayers, parseMediaCommand, parseSpotifyQuery, spotifySearchUri, spotifyWebUri} from './media.js';
+import {literalApps, rankApps} from './apps.js';
+import {parseMediaCommand, parseSpotifyQuery, spotifySearchUri, spotifyWebUri} from './media.js';
 
 const TERMINALS = [
     // [binary, args before the command]
@@ -40,73 +35,13 @@ function preview(text, max = 60) {
     return oneLine.length > max ? `${oneLine.slice(0, max)}…` : oneLine;
 }
 
-const TERMINAL_CLASSES = /ptyxis|terminal|kgx|console|kitty|alacritty|konsole|tilix|terminator|wezterm|foot|xterm|ghostty/i;
-
-// One virtual keyboard for the session. Disposing it right after sending keys
-// crashes the shell (the events are still queued), so it is created once and
-// only released when the extension is disabled.
-let virtualKeyboard = null;
-
-export function releaseVirtualKeyboard() {
-    virtualKeyboard = null;
-}
-
-/** Sends Ctrl+V (Ctrl+Shift+V in terminals) to the focused window. */
-export function pasteClipboard() {
-    const win = global.display.get_focus_window();
-    if (!win)
-        return; // nowhere to paste; the emoji stays in the clipboard
-    const terminal = TERMINAL_CLASSES.test(`${win.get_wm_class() ?? ''} ${win.get_gtk_application_id?.() ?? ''}`);
-    if (!virtualKeyboard) {
-        // a fresh device drops its first events; give it a moment to register
-        virtualKeyboard = Clutter.get_default_backend().get_default_seat()
-            .create_virtual_device(Clutter.InputDeviceType.KEYBOARD_DEVICE);
-        GLib.timeout_add(GLib.PRIORITY_DEFAULT, 150, () => {
-            pasteClipboard();
-            return GLib.SOURCE_REMOVE;
-        });
-        return;
-    }
-    const keys = terminal
-        ? [Clutter.KEY_Control_L, Clutter.KEY_Shift_L, Clutter.KEY_v]
-        : [Clutter.KEY_Control_L, Clutter.KEY_v];
-    let t = GLib.get_monotonic_time();
-    for (const k of keys)
-        virtualKeyboard.notify_keyval(t++, k, Clutter.KeyState.PRESSED);
-    for (const k of [...keys].reverse())
-        virtualKeyboard.notify_keyval(t++, k, Clutter.KeyState.RELEASED);
-}
-
 function logMediaError(e) {
     console.warn(`[Quick Run] media player: ${e.message}`);
 }
 
-export function copyToClipboard(text) {
-    St.Clipboard.get_default().set_text(St.ClipboardType.CLIPBOARD, text);
-    try {
-        Main.osdWindowManager.showOne(
-            global.display.get_current_monitor(),
-            new Gio.ThemedIcon({name: 'edit-copy-symbolic'}),
-            format(_('Copied: %s'), preview(text, 40)));
-    } catch (e) {
-        console.warn(`[Quick Run] OSD failed: ${e.message}`);
-    }
-}
-
-function spawn(argv) {
-    try {
-        GLib.spawn_async(null, argv, null, GLib.SpawnFlags.SEARCH_PATH, null);
-    } catch (e) {
-        Main.notifyError('Quick Run', `${format(_('Could not start: %s'), argv.join(' '))}\n${e.message}`);
-    }
-}
-
-function openUri(uri) {
-    try {
-        Gio.AppInfo.launch_default_for_uri(uri, global.create_app_launch_context(0, -1));
-    } catch (e) {
-        Main.notifyError('Quick Run', `${format(_('Could not open: %s'), uri)}\n${e.message}`);
-    }
+/** "https://www.example.com/x" → "example.com" */
+function hostOf(url) {
+    return (/^[a-z][a-z0-9+.-]*:\/\/([^/?#:]+)/i.exec(url)?.[1] ?? '').replace(/^www\./, '');
 }
 
 // Keywords are matched in every language, independent of the UI language.
@@ -114,35 +49,32 @@ const SYSTEM_COMMANDS = [
     {
         id: 'lock', title: N_('Lock screen'), icon: 'system-lock-screen-symbolic',
         keywords: ['lock', 'lock screen', 'sperren', 'bildschirm sperren', 'sperre'],
-        run: () => Main.screenShield?.lock(true),
+        action: 'lock',
     },
     {
         id: 'suspend', title: N_('Suspend'), icon: 'media-playback-pause-symbolic',
         keywords: ['suspend', 'sleep', 'standby', 'bereitschaft', 'ruhezustand', 'schlafen', 'energie sparen'],
-        run: () => spawn(['systemctl', 'suspend']),
+        action: 'suspend',
     },
     {
         id: 'logout', title: N_('Log Out…'), icon: 'system-log-out-symbolic',
         keywords: ['log out', 'logout', 'sign out', 'abmelden', 'ausloggen'],
-        run: () => spawn(['gnome-session-quit', '--logout']),
+        action: 'logout',
     },
     {
         id: 'reboot', title: N_('Restart…'), icon: 'system-reboot-symbolic',
         keywords: ['restart', 'reboot', 'neustart', 'neu starten', 'neustarten'],
-        run: () => spawn(['gnome-session-quit', '--reboot']),
+        action: 'reboot',
     },
     {
         id: 'poweroff', title: N_('Power Off…'), icon: 'system-shutdown-symbolic',
         keywords: ['shutdown', 'shut down', 'power off', 'poweroff', 'turn off', 'halt',
             'ausschalten', 'herunterfahren', 'runterfahren', 'abschalten'],
-        run: () => spawn(['gnome-session-quit', '--power-off']),
+        action: 'powerOff',
     },
 ];
 
 const HELP_WORDS = ['help', 'hilfe', '??'];
-
-// app names are searchable in these languages, whatever the UI language
-const SEARCH_LOCALES = ['de', 'de_DE', 'en', 'en_US', 'en_GB'];
 
 /** `"text"` → literal search; a missing closing quote is fine while typing. */
 function parseLiteral(q) {
@@ -151,17 +83,18 @@ function parseLiteral(q) {
 }
 
 export class Engine {
-    /**
-     * @param {Gio.Settings} settings
-     */
-    constructor(settings, extensionPath) {
-        this._settings = settings;
-        this._files = new FileSearch(settings);
-        this._emoji = new EmojiStore(extensionPath);
+    /** @param {import('./platform.js').Platform} platform */
+    constructor(platform) {
+        this._p = platform;
+        this._files = new FileFinder(platform);
+    }
+
+    _get(key) {
+        return this._p.settings.get(key);
     }
 
     _enabled(key) {
-        return this._settings.get_boolean(key);
+        return Boolean(this._get(key));
     }
 
     /**
@@ -175,8 +108,8 @@ export class Engine {
             return [];
 
         const results = [];
-        const shellPrefix = this._settings.get_string('shell-prefix');
-        const webPrefix = this._settings.get_string('web-prefix');
+        const shellPrefix = this._get('shell-prefix');
+        const webPrefix = this._get('web-prefix');
         const inSearch = context === 'search';
         // With "bilingual GNOME app search" on, apps go into GNOME's own app grid
         // (see appIds()), so they are not listed again here.
@@ -202,7 +135,7 @@ export class Engine {
         // ":name" → emoji (exclusive). Comes from queryAsync until the index is loaded.
         const emojiQuery = this._emojiQuery(q);
         if (emojiQuery !== null) {
-            const index = this._emoji.index;
+            const index = this._p.emoji.current();
             return index ? this._emojiResults(index, emojiQuery, context) : results;
         }
         if (shellPrefix && q.startsWith(shellPrefix) && this._enabled('enable-shell')) {
@@ -244,7 +177,7 @@ export class Engine {
             results.push(...this._systemResults(q));
         if (wantApps)
             results.push(...this._appResults(q));
-        if (!inSearch && this._enabled('enable-web') && this._settings.get_boolean('web-fallback'))
+        if (!inSearch && this._enabled('enable-web') && this._enabled('web-fallback'))
             results.push(this._webResult(q, 1));
 
         results.sort((a, b) => b.score - a.score);
@@ -255,7 +188,7 @@ export class Engine {
      * Slower results (files and folders), merged in by the caller once ready.
      * @param {string} query
      * @param {'search'|'popup'} context
-     * @param {Gio.Cancellable} cancellable
+     * @param {*} cancellable - opaque, passed to the adapter
      * @param {object[]} syncResults - what query() returned for the same input
      */
     async queryAsync(query, context, cancellable, syncResults = []) {
@@ -264,9 +197,9 @@ export class Engine {
             return [];
         const emojiQuery = this._emojiQuery(q);
         if (emojiQuery !== null) {
-            if (this._emoji.index)
+            if (this._p.emoji.current())
                 return []; // already delivered synchronously
-            const index = await this._emoji.ready().catch(e => {
+            const index = await this._p.emoji.ready().catch(e => {
                 console.warn(`[Quick Run] emoji: ${e.message}`);
                 return null;
             });
@@ -274,7 +207,7 @@ export class Engine {
         }
         const media = this._enabled('enable-media') && parseMediaCommand(q)
             ? this._mediaResults(parseMediaCommand(q), cancellable).catch(e => {
-                if (!cancellable?.is_cancelled())
+                if (!this._p.isCancelled(cancellable))
                     console.warn(`[Quick Run] media: ${e.message}`);
                 return [];
             })
@@ -307,9 +240,9 @@ export class Engine {
     // ------------------------------------------------------------------ help
 
     _helpResults() {
-        const sp = this._settings.get_string('shell-prefix');
-        const wp = this._settings.get_string('web-prefix');
-        const ep = this._settings.get_string('emoji-prefix');
+        const sp = this._get('shell-prefix');
+        const wp = this._get('web-prefix');
+        const ep = this._get('emoji-prefix');
         const entries = [
             ['enable-calculator', N_('Calculate'), '2^10*3 · sqrt(2) · sin(30°) · 15% * 80 · 255 in hex',
                 'accessories-calculator-symbolic', '2^10*3'],
@@ -354,21 +287,8 @@ export class Engine {
 
     // ----------------------------------------------------------------- media
 
-    _playerIcon(player) {
-        const appSys = Shell.AppSystem.get_default();
-        const entry = player.desktopEntry;
-        let app = entry ? appSys.lookup_app(`${entry}.desktop`) : null;
-        // snaps/flatpaks use prefixed desktop ids, e.g. spotify_spotify.desktop
-        app ??= entry ? appSys.get_installed().map(i => i.get_id())
-            .filter(id => id.toLowerCase().includes(entry.toLowerCase()))
-            .map(id => appSys.lookup_app(id)).find(Boolean) : null;
-        if (player.artUrl.startsWith('file://'))
-            return Gio.FileIcon.new(Gio.File.new_for_uri(player.artUrl));
-        return app?.get_icon() ?? 'multimedia-player-symbolic';
-    }
-
     async _mediaResults(action, cancellable) {
-        const players = await listPlayers(cancellable);
+        const players = await this._p.media.players(cancellable);
         if (players.length === 0)
             return [];
         const LABELS = {
@@ -390,15 +310,15 @@ export class Engine {
                     id: `media:${p.busName}:status`,
                     title: `${p.status === 'Playing' ? '▶' : '⏸'}  ${track(p)}`,
                     subtitle: `${where}  ·  ${_('Enter: play/pause')}`,
-                    icon: this._playerIcon(p), score: 93 - i,
-                    activate: () => callPlayer(p.busName, 'PlayPause').catch(logMediaError),
+                    icon: this._p.media.icon(p), score: 93 - i,
+                    activate: () => this._p.media.call(p.busName, 'PlayPause').catch(logMediaError),
                 });
                 if (i === 0) {
                     for (const a of ['Next', 'Previous']) {
                         results.push({
                             id: `media:${p.busName}:${a}`, title: _(LABELS[a][0]), subtitle: where,
                             icon: LABELS[a][1], score: 92.5 - results.length * 0.01,
-                            activate: () => callPlayer(p.busName, a).catch(logMediaError),
+                            activate: () => this._p.media.call(p.busName, a).catch(logMediaError),
                         });
                     }
                 }
@@ -409,26 +329,23 @@ export class Engine {
                 id: `media:${p.busName}:${action}`,
                 title: `${_(label)}  ·  ${p.identity}`,
                 subtitle: `${track(p)}  ·  ${_(STATUS[p.status] ?? p.status)}`,
-                icon: i === 0 ? icon : this._playerIcon(p), score: 93 - i,
-                activate: () => callPlayer(p.busName, action).catch(logMediaError),
+                icon: i === 0 ? icon : this._p.media.icon(p), score: 93 - i,
+                activate: () => this._p.media.call(p.busName, action).catch(logMediaError),
             });
         });
         return results;
     }
 
     _spotifyResult(text) {
-        const appSys = Shell.AppSystem.get_default();
-        const app = appSys.get_installed().map(i => i.get_id())
-            .filter(id => /spotify/i.test(id)).map(id => appSys.lookup_app(id)).find(Boolean);
-        const hasHandler = Boolean(Gio.AppInfo.get_default_for_uri_scheme('spotify'));
+        const hasHandler = this._p.hasUriHandler('spotify');
         const uri = hasHandler ? spotifySearchUri(text) : spotifyWebUri(text);
         return {
             id: `spotify:${text}`,
             title: format(_('Search Spotify for “%s”'), text),
             subtitle: hasHandler ? _('Opens the Spotify app') : _('Spotify app not found – opens the web player'),
-            icon: app?.get_icon() ?? 'audio-x-generic-symbolic',
+            icon: this._p.apps.iconFor('spotify') ?? 'audio-x-generic-symbolic',
             score: 100,
-            activate: () => openUri(uri),
+            activate: () => this._p.open(uri),
         };
     }
 
@@ -436,7 +353,7 @@ export class Engine {
 
     /** ":fire", ":thumbs_up:", ":" alone (recent) → the name part, else null. */
     _emojiQuery(q) {
-        const prefix = this._settings.get_string('emoji-prefix');
+        const prefix = this._get('emoji-prefix');
         if (!this._enabled('enable-emoji') || !prefix || !q.startsWith(prefix))
             return null;
         const name = q.slice(prefix.length).replace(/:$/, '').trim();
@@ -452,7 +369,7 @@ export class Engine {
         const limit = context === 'popup' ? 9 : 6;
         let hits;
         if (!name) {
-            hits = this._settings.get_strv('emoji-recent')
+            hits = this._get('emoji-recent')
                 .map(e => index.lookup(e)).filter(Boolean).slice(0, limit)
                 .map((e, i) => ({emoji: e.emoji, names: e.names, rank: 100 - i}));
         } else {
@@ -479,19 +396,12 @@ export class Engine {
     }
 
     _useEmoji(emoji, paste) {
-        const recent = [emoji, ...this._settings.get_strv('emoji-recent').filter(e => e !== emoji)];
-        this._settings.set_strv('emoji-recent', recent.slice(0, 24));
-        if (!paste) {
-            copyToClipboard(emoji);
-            return;
-        }
-        St.Clipboard.get_default().set_text(St.ClipboardType.CLIPBOARD, emoji);
-        // give the previously focused window its focus back, then press Ctrl+V
-        // (Ctrl+Shift+V in terminals)
-        GLib.timeout_add(GLib.PRIORITY_DEFAULT, 180, () => {
-            pasteClipboard();
-            return GLib.SOURCE_REMOVE;
-        });
+        const recent = [emoji, ...this._get('emoji-recent').filter(e => e !== emoji)];
+        this._p.settings.set('emoji-recent', recent.slice(0, 24));
+        if (paste)
+            this._p.paste(emoji);
+        else
+            this._p.copy(emoji);
     }
 
     /** Desktop ids of apps matching q in English or German, best first. */
@@ -515,14 +425,14 @@ export class Engine {
             try {
                 extra = await this.queryAsync(query, 'search', cancellable, results);
             } catch (e) {
-                if (!cancellable?.is_cancelled())
+                if (!this._p.isCancelled(cancellable))
                     console.warn(`[Quick Run] async search: ${e.message}`);
             }
             return [...results, ...extra].sort((x, y) => y.score - x.score);
         })();
         this._lastSearch = {query, promise};
         // a cancelled run must not be reused by the next keystroke
-        cancellable?.connect(() => {
+        this._p.onCancelled(cancellable, () => {
             if (this._lastSearch?.promise === promise)
                 this._lastSearch = null;
         });
@@ -530,7 +440,7 @@ export class Engine {
     }
 
     _prefixed(q) {
-        return [this._settings.get_string('shell-prefix'), this._settings.get_string('web-prefix')]
+        return [this._get('shell-prefix'), this._get('web-prefix')]
             .some(p => p && q.startsWith(p));
     }
 
@@ -544,7 +454,7 @@ export class Engine {
                 return [{
                     id: `calc:${q}`, title: base, subtitle: `${q}  ·  ${hint}`,
                     icon: 'accessories-calculator-symbolic', score: 95, copy: base,
-                    activate: () => copyToClipboard(base),
+                    activate: () => this._p.copy(base),
                 }];
             }
             const r = calculate(q.replace(/^=/, ''));
@@ -557,7 +467,7 @@ export class Engine {
                 title: r.kind === 'equation' ? r.text : `= ${r.text}`,
                 subtitle: `${r.kind === 'equation' ? _('Equation') : q}  ·  ${hint}`,
                 icon: 'accessories-calculator-symbolic', score: 95, copy,
-                activate: () => copyToClipboard(copy),
+                activate: () => this._p.copy(copy),
             }];
         } catch (e) {
             if (!(e instanceof CalcError) && !(e instanceof TypeError))
@@ -579,7 +489,7 @@ export class Engine {
         return [{
             id: `unit:${q}`, title: r.text, subtitle: `${r.detail}  ·  ${_('Enter to copy')}`,
             icon: 'view-refresh-symbolic', score: 96, copy: r.copy,
-            activate: () => copyToClipboard(r.copy),
+            activate: () => this._p.copy(r.copy),
         }];
     }
 
@@ -596,7 +506,7 @@ export class Engine {
                 id: `b64e:${q}`, title: r.encoded,
                 subtitle: `${format(_('Base64 of “%s”'), preview(r.input, 40))}  ·  ${hint}`,
                 icon: 'insert-text-symbolic', score: 97, copy: r.encoded,
-                activate: () => copyToClipboard(r.encoded),
+                activate: () => this._p.copy(r.encoded),
             });
         }
         if (r.decoded) {
@@ -604,7 +514,7 @@ export class Engine {
                 id: `b64d:${q}`, title: preview(r.decoded, 120),
                 subtitle: `${_('Decoded from Base64')}  ·  ${hint}`,
                 icon: 'insert-text-symbolic', score: r.explicit ? 98 : 75, copy: r.decoded,
-                activate: () => copyToClipboard(r.decoded),
+                activate: () => this._p.copy(r.decoded),
             });
         } else if (r.explicit && r.encoded === undefined) {
             out.push({
@@ -619,13 +529,13 @@ export class Engine {
     // ----------------------------------------------------------------- shell
 
     _terminalArgv(cmd) {
-        let term = this._settings.get_string('terminal').trim();
+        let term = this._get('terminal').trim();
         let pre = null;
         if (term) {
             const known = TERMINALS.find(([bin]) => bin === term);
             pre = known ? known[1] : ['-e'];
         } else {
-            const found = TERMINALS.find(([bin]) => GLib.find_program_in_path(bin));
+            const found = TERMINALS.find(([bin]) => this._p.hasProgram(bin));
             if (!found)
                 return null;
             [term, pre] = found;
@@ -643,13 +553,13 @@ export class Engine {
                 id: `shell-term:${cmd}`, title: cmd,
                 subtitle: format(_('Run in terminal (%s)'), termArgv[0]),
                 icon: 'utilities-terminal-symbolic', score: 100,
-                activate: () => spawn(termArgv),
+                activate: () => this._p.spawn(termArgv),
             });
         }
         results.push({
             id: `shell-bg:${cmd}`, title: cmd, subtitle: _('Run in background (no window)'),
             icon: 'system-run-symbolic', score: 99,
-            activate: () => spawn(['bash', '-c', cmd]),
+            activate: () => this._p.spawn(['bash', '-c', cmd]),
         });
         return results;
     }
@@ -657,17 +567,14 @@ export class Engine {
     // ------------------------------------------------------------------- web
 
     _webResult(text, score) {
-        const tpl = this._settings.get_string('web-search-url');
+        const tpl = this._get('web-search-url');
         const url = tpl.replace('%s', encodeURIComponent(text));
-        let host = '';
-        try {
-            host = GLib.Uri.parse(url, GLib.UriFlags.NONE).get_host().replace(/^www\./, '');
-        } catch {}
+        const host = hostOf(url);
         return {
             id: `web:${text}`, title: format(_('Search the web for “%s”'), text.replace(/^"|"$/g, '')),
             subtitle: text.startsWith('"') ? `${host}  ·  ${_('exact phrase')}` : host,
             icon: 'web-browser-symbolic', score,
-            activate: () => openUri(url),
+            activate: () => this._p.open(url),
         };
     }
 
@@ -682,7 +589,7 @@ export class Engine {
         return [{
             id: `url:${url}`, title: url, subtitle: _('Open in browser'),
             icon: 'web-browser-symbolic', score: 80,
-            activate: () => openUri(url),
+            activate: () => this._p.open(url),
         }];
     }
 
@@ -697,170 +604,64 @@ export class Engine {
                 _(c.title).toLowerCase().startsWith(lq) || c.title.toLowerCase().startsWith(lq))
             .map(c => ({
                 id: `sys:${c.id}`, title: _(c.title), subtitle: _('System command'),
-                icon: c.icon, score: 70, activate: c.run,
+                icon: c.icon, score: 70, activate: () => this._p.system[c.action](),
             }));
     }
 
     // ------------------------------------------------------------------ apps
 
-    _appResult(app, rank) {
-        const info = app.get_app_info();
+    _appResult(id, rank) {
+        const app = this._p.apps.info(id);
+        if (!app)
+            return null;
         return {
-            id: `app:${app.get_id()}`,
-            title: app.get_name(),
-            subtitle: info?.get_description() ?? _('Application'),
-            icon: app.get_icon() ?? 'application-x-executable-symbolic',
+            id: `app:${id}`,
+            title: app.name,
+            subtitle: app.description || _('Application'),
+            icon: app.icon ?? 'application-x-executable-symbolic',
             score: 85 - Math.min(rank, 30),
             section: 'apps',
             activate: () => app.activate(),
         };
     }
 
-    /**
-     * Search terms of every app in German and English (plus the shell's own
-     * language), independent of the UI language: "Einstellungen" and "Settings"
-     * both find GNOME Settings.
-     */
-    _appIndex() {
-        if (this._index)
-            return this._index;
-        const appSys = Shell.AppSystem.get_default();
-        this._installedId ??= appSys.connect('installed-changed', () => {
-            this._index = null;
-        });
-        const KEYS = ['Name', 'GenericName', 'X-GNOME-FullName', 'Keywords'];
-        const fields = [];
-        for (const key of KEYS) {
-            fields.push(key);
-            for (const lang of SEARCH_LOCALES)
-                fields.push(`${key}[${lang}]`);
-        }
-        const str = (info, key) => {
-            try {
-                return info.get_string?.(key) ?? null;
-            } catch {
-                return null;
-            }
-        };
-        const add = (words, v) => v?.split(';').forEach(w => w.trim() && words.add(w.trim()));
-        this._index = appSys.get_installed()
-            .filter(info => info.should_show())
-            .map(info => {
-                const words = new Set([info.get_name(), info.get_display_name()]);
-                // translations inside the .desktop file (Flatpak, Snap, most upstream apps)
-                for (const f of fields)
-                    add(words, str(info, f));
-                // translations from language packs (Ubuntu strips them from .desktop files)
-                const domain = str(info, 'X-Ubuntu-Gettext-Domain') ?? str(info, 'X-GNOME-Gettext-Domain');
-                for (const catalog of domain ? this._appCatalogs(domain) : []) {
-                    for (const key of KEYS)
-                        add(words, catalog.lookup(str(info, key)));
-                }
-                const exe = info.get_executable?.();
-                if (exe)
-                    words.add(GLib.path_get_basename(exe));
-                return {id: info.get_id(), terms: [...words].filter(Boolean).map(w => w.toLowerCase())};
-            });
-        return this._index;
-    }
-
-    /** German (and English) gettext catalogs of an app's translation domain. */
-    _appCatalogs(domain) {
-        this._catalogs ??= new Map();
-        if (!this._catalogs.has(domain)) {
-            const found = [];
-            for (const lang of ['de', 'en_GB', 'en']) {
-                for (const dir of ['/usr/share/locale-langpack', '/usr/share/locale']) {
-                    const path = `${dir}/${lang}/LC_MESSAGES/${domain}.mo`;
-                    if (!GLib.file_test(path, GLib.FileTest.EXISTS))
-                        continue;
-                    try {
-                        found.push(new MoFile(GLib.file_get_contents(path)[1]));
-                        break;
-                    } catch {}
-                }
-            }
-            this._catalogs.set(domain, found);
-        }
-        return this._catalogs.get(domain);
-    }
-
-    /** Builds the app index ahead of the first query (called when idle). */
-    warmUp() {
-        try {
-            this._appIndex();
-        } catch (e) {
-            console.warn(`[Quick Run] app index: ${e.message}`);
-        }
-    }
-
     _appResults(q) {
-        const appSys = Shell.AppSystem.get_default();
-        const lq = q.toLowerCase();
-        const ids = [];
-
-        // 1) GNOME's own ranking (shell language, fuzzy-ish)
+        let native = [];
         try {
-            for (const group of Shell.AppSystem.search(lq))
-                ids.push(...group);
+            native = this._p.apps.nativeSearch(q.toLowerCase());
         } catch (e) {
             console.warn(`[Quick Run] app search: ${e.message}`);
         }
+        return this._appRows(rankApps(q, this._p.apps.entries(), native));
+    }
 
-        // 2) bilingual names/keywords: word prefix first, then substring
-        const words = lq.split(/\s+/);
-        const scored = [];
-        for (const entry of this._appIndex()) {
-            let best = 0;
-            for (const t of entry.terms) {
-                if (!words.every(w => t.includes(w)))
-                    continue;
-                const sc = t.startsWith(lq) ? 3 : t.split(/[\s\-_.]+/).some(p => p.startsWith(words[0])) ? 2 : 1;
-                best = Math.max(best, sc);
-            }
-            if (best)
-                scored.push([best, entry.id]);
-        }
-        scored.sort((a, b) => b[0] - a[0]);
-        // prefix hits rank with GNOME's results, plain substring hits after them
-        const strong = scored.filter(([sc]) => sc >= 2).map(([, id]) => id);
-        const weak = scored.filter(([sc]) => sc < 2).map(([, id]) => id);
-        const merged = [...new Set([...ids.slice(0, 3), ...strong, ...ids, ...weak])];
+    /** Exact, case-insensitive substring of a name or keyword (de/en), no fuzzy matching. */
+    _literalAppResults(text) {
+        return this._appRows(literalApps(text, this._p.apps.entries()));
+    }
 
+    _appRows(ids) {
         const out = [];
-        for (const id of merged) {
-            const app = appSys.lookup_app(id);
-            if (!app || (app.get_app_info() && !app.get_app_info().should_show()))
-                continue;
-            out.push(this._appResult(app, out.length));
+        for (const id of ids) {
+            const row = this._appResult(id, out.length);
+            if (row)
+                out.push(row);
             if (out.length >= 8)
                 break;
         }
         return out;
     }
 
-    destroy() {
-        this._emoji = null;
-        this._catalogs = null;
-        releaseVirtualKeyboard();
-        if (this._installedId) {
-            Shell.AppSystem.get_default().disconnect(this._installedId);
-            this._installedId = 0;
+    /** Builds the app index ahead of the first query (call when idle). */
+    warmUp() {
+        try {
+            this._p.apps.entries();
+        } catch (e) {
+            console.warn(`[Quick Run] app index: ${e.message}`);
         }
-        this._index = null;
     }
 
-    /** Exact, case-insensitive substring of a name or keyword (de/en), no fuzzy matching. */
-    _literalAppResults(text) {
-        const needle = text.toLowerCase();
-        const appSys = Shell.AppSystem.get_default();
-        return this._appIndex()
-            .map(e => [Math.min(...e.terms.map(t => t.indexOf(needle)).filter(i => i >= 0)), e.id])
-            .filter(([pos]) => Number.isFinite(pos))
-            .sort((x, y) => x[0] - y[0])
-            .map(([, id]) => appSys.lookup_app(id))
-            .filter(Boolean)
-            .slice(0, 8)
-            .map((app, i) => this._appResult(app, i));
+    destroy() {
+        this._lastSearch = null;
     }
 }

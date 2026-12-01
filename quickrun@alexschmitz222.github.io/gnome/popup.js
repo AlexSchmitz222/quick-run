@@ -12,8 +12,7 @@ import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {ensureActorVisibleInScrollView} from 'resource:///org/gnome/shell/misc/animationUtils.js';
 
-import {copyToClipboard} from './engine.js';
-import {_} from './i18n.js';
+import {_} from '../core/i18n.js';
 
 const MAX_RESULTS = 9;
 const MAX_HELP_RESULTS = 20;
@@ -71,8 +70,9 @@ class ResultRow extends St.Button {
 });
 
 export class QuickRunPopup {
-    constructor(engine) {
+    constructor(engine, platform) {
         this._engine = engine;
+        this._platform = platform;
         this._grab = null;
         this._rows = [];
         this._selected = 0;
@@ -347,7 +347,7 @@ export class QuickRunPopup {
             const sel = this._entry.clutter_text.get_selection();
             const result = this._rows[this._selected]?.result;
             if (!sel && result) {
-                copyToClipboard(result.copy ?? result.title);
+                this._platform.copy(result.copy ?? result.title);
                 this.close();
                 return Clutter.EVENT_STOP;
             }

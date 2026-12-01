@@ -43,7 +43,7 @@ or similar). Optional: LocalSearch (`localsearch`, `tinysparql`) for the file in
 is part of a standard GNOME installation; without it Quick Run falls back to `find`.
 
 ```sh
-git clone <repository-url> quick-run
+git clone https://github.com/AlexSchmitz222/quick-run.git
 cd quick-run
 tools/build.sh
 ln -s "$PWD/quickrun@alexschmitz222.github.io" ~/.local/share/gnome-shell/extensions/quickrun@alexschmitz222.github.io

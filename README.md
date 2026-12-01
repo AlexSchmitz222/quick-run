@@ -42,6 +42,24 @@ Requirements: GNOME Shell 50, Python 3, `glib-compile-schemas` (package `libglib
 or similar). Optional: LocalSearch (`localsearch`, `tinysparql`) for the file index – it
 is part of a standard GNOME installation; without it Quick Run falls back to `find`.
 
+### From a release ZIP (recommended)
+
+Ready-built releases are in [`releases/`](releases/). Install the newest one:
+
+```sh
+gnome-extensions install --force releases/quickrun@alexschmitz222.github.io-v<version>.shell-extension.zip
+```
+
+On Wayland, GNOME only picks up new extensions after logging out and in again. Then:
+
+```sh
+gnome-extensions enable quickrun@alexschmitz222.github.io
+```
+
+To update, install the newer ZIP the same way and log out and in.
+
+### From source (development)
+
 ```sh
 git clone https://github.com/AlexSchmitz222/quick-run.git
 cd quick-run
@@ -49,14 +67,8 @@ tools/build.sh
 ln -s "$PWD/quickrun@alexschmitz222.github.io" ~/.local/share/gnome-shell/extensions/quickrun@alexschmitz222.github.io
 ```
 
-`tools/build.sh` compiles the settings schema and the translations. On Wayland, GNOME
-only picks up new extensions after logging out and in again. Then:
-
-```sh
-gnome-extensions enable quickrun@alexschmitz222.github.io
-```
-
-After updating (`git pull`), run `tools/build.sh` again and log out and in.
+`tools/build.sh` compiles the settings schema and the translations in place. After
+updating (`git pull`), run it again and log out and in.
 
 ## Usage
 
@@ -198,7 +210,8 @@ tests/
                         (fakePlatform.js shows what a new frontend has to provide)
   gnome/                gjs: ibus dictionaries, LocalSearch index, MPRIS with a fake player
 tools/
-  build.sh              compile schema and translations; "pack" builds the zip
+  build.sh              compile schema and translations; "pack" builds the zip,
+                        "release" also stores it in releases/
   i18n.py               check and compile translations
   test.sh               all tests (node + gjs)
 ```
@@ -210,7 +223,9 @@ npm test                # core under node (no GNOME needed)
 tools/test.sh           # core + GNOME adapter tests
 ```
 
-**Package**: `tools/build.sh pack` creates `build/<uuid>.shell-extension.zip`.
+**Package**: `tools/build.sh pack` creates `build/<uuid>.shell-extension.zip`;
+`tools/build.sh release` also stores it as `releases/<uuid>-v<version>.shell-extension.zip`
+(bump `"version"` in `metadata.json` first – existing releases are not overwritten).
 
 **Shell log**: `journalctl -f -o cat /usr/bin/gnome-shell`
 

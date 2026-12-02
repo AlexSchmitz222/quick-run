@@ -62,7 +62,7 @@ export class QuickRunSearchProvider {
         // GNOME draws providers with an appInfo as a list with a header,
         // providers without one as an icon grid.
         if (section.key === 'main') {
-            const icon = Gio.FileIcon.new(extension.dir.resolve_relative_path('icons/quickrun-symbolic.svg'));
+            const icon = Gio.FileIcon.new(extension.dir.resolve_relative_path('icons/quick-run-symbolic.svg'));
             this.appInfo = headerInfo(this.id, () => 'Quick Run', icon);
         } else if (section.key === 'files') {
             this.appInfo = headerInfo(this.id, () => _('Files & folders'),

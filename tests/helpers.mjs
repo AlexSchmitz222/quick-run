@@ -8,8 +8,8 @@ import {existsSync, readFileSync} from 'node:fs';
 import {dirname, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 
-export const REPO = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
-export const EXT = join(REPO, 'quickrun@alexschmitz222.github.io');
+export const REPO = join(dirname(fileURLToPath(import.meta.url)), '..');
+export const EXT = join(REPO, 'extension');
 export const CORE = join(EXT, 'core');
 
 export function checker() {

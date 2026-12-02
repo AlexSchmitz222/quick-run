@@ -1,0 +1,661 @@
+# Translation template for quick-run@alexschmitz222.github.io.
+# This file is distributed under the same license as the quick-run package.
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: extension/core/calc.js:175
+#, c-format
+msgid "Unexpected character “%s”"
+msgstr ""
+
+#: extension/core/calc.js:207 extension/core/calc.js:320
+#, c-format
+msgid "“%s” expected"
+msgstr ""
+
+#: extension/core/calc.js:214
+msgid "Unexpected input after the expression"
+msgstr ""
+
+#: extension/core/calc.js:286
+msgid "Incomplete expression"
+msgstr ""
+
+#: extension/core/calc.js:325
+#, c-format
+msgid "Unexpected “%s”"
+msgstr ""
+
+#: extension/core/calc.js:341
+#, c-format
+msgid "Unknown variable “%s”"
+msgstr ""
+
+#: extension/core/calc.js:374
+msgid "Internal error"
+msgstr ""
+
+#: extension/core/calc.js:504
+msgid "undefined"
+msgstr ""
+
+#: extension/core/calc.js:537
+msgid "Only one “=” allowed"
+msgstr ""
+
+#: extension/core/calc.js:547
+msgid "true"
+msgstr ""
+
+#: extension/core/calc.js:547
+msgid "false"
+msgstr ""
+
+#: extension/core/calc.js:550
+#, c-format
+msgid "More than one unknown (%s)"
+msgstr ""
+
+#: extension/core/calc.js:556
+#, c-format
+msgid "True for every %s"
+msgstr ""
+
+#: extension/core/calc.js:558
+msgid "No real solution"
+msgstr ""
+
+#: extension/core/calc.js:568
+#, c-format
+msgid "Unknown variable “%s” (an equation needs “=”)"
+msgstr ""
+
+#: extension/core/calc.js:596
+msgid "Only whole numbers can be converted"
+msgstr ""
+
+#: extension/core/engine.js:50
+msgid "Lock screen"
+msgstr ""
+
+#: extension/core/engine.js:55
+msgid "Suspend"
+msgstr ""
+
+#: extension/core/engine.js:60
+msgid "Log Out…"
+msgstr ""
+
+#: extension/core/engine.js:65
+msgid "Restart…"
+msgstr ""
+
+#: extension/core/engine.js:70
+msgid "Power Off…"
+msgstr ""
+
+#: extension/core/engine.js:247
+msgid "Calculate"
+msgstr ""
+
+#: extension/core/engine.js:249
+msgid "Solve equations"
+msgstr ""
+
+#: extension/core/engine.js:251
+msgid "Convert units"
+msgstr ""
+
+#: extension/core/engine.js:253 extension/prefs.js:127
+msgid "Emoji"
+msgstr ""
+
+#: extension/core/engine.js:253
+msgid "recently used"
+msgstr ""
+
+#: extension/core/engine.js:255 extension/prefs.js:125
+msgid "Base64"
+msgstr ""
+
+#: extension/core/engine.js:257
+msgid "Control music"
+msgstr ""
+
+#: extension/core/engine.js:259
+msgid "Search Spotify"
+msgstr ""
+
+#: extension/core/engine.js:260
+msgid "Start apps"
+msgstr ""
+
+#: extension/core/engine.js:261 extension/prefs.js:139
+msgid "System commands"
+msgstr ""
+
+#: extension/core/engine.js:263
+msgid "Find files"
+msgstr ""
+
+#: extension/core/engine.js:265
+msgid "Find folders"
+msgstr ""
+
+#: extension/core/engine.js:266
+msgid "Browse a path"
+msgstr ""
+
+#: extension/core/engine.js:266
+msgid "~/Doc → Tab completes · /usr/share"
+msgstr ""
+
+#: extension/core/engine.js:268
+msgid "Run a shell command"
+msgstr ""
+
+#: extension/core/engine.js:270
+msgid "Search the web"
+msgstr ""
+
+#: extension/core/engine.js:272
+msgid "Search literally"
+msgstr ""
+
+#: extension/core/engine.js:272
+msgid "\"2+2\" → no calculation, exact names, exact-phrase web search"
+msgstr ""
+
+#: extension/core/engine.js:295
+msgid "Play/Pause"
+msgstr ""
+
+#: extension/core/engine.js:296
+msgid "Play"
+msgstr ""
+
+#: extension/core/engine.js:297
+msgid "Pause"
+msgstr ""
+
+#: extension/core/engine.js:298
+msgid "Stop"
+msgstr ""
+
+#: extension/core/engine.js:299
+msgid "Next track"
+msgstr ""
+
+#: extension/core/engine.js:300
+msgid "Previous track"
+msgstr ""
+
+#: extension/core/engine.js:302
+msgid "Playing"
+msgstr ""
+
+#: extension/core/engine.js:302
+msgid "Paused"
+msgstr ""
+
+#: extension/core/engine.js:302
+msgid "Stopped"
+msgstr ""
+
+#: extension/core/engine.js:303
+msgid "Nothing playing"
+msgstr ""
+
+#: extension/core/engine.js:312
+msgid "Enter: play/pause"
+msgstr ""
+
+#: extension/core/engine.js:344
+#, c-format
+msgid "Search Spotify for “%s”"
+msgstr ""
+
+#: extension/core/engine.js:345
+msgid "Opens the Spotify app"
+msgstr ""
+
+#: extension/core/engine.js:345
+msgid "Spotify app not found – opens the web player"
+msgstr ""
+
+#: extension/core/engine.js:379
+msgid "Enter to insert"
+msgstr ""
+
+#: extension/core/engine.js:379 extension/core/engine.js:450 extension/core/engine.js:490 extension/core/engine.js:502
+msgid "Enter to copy"
+msgstr ""
+
+#: extension/core/engine.js:386
+msgid "Recently used"
+msgstr ""
+
+#: extension/core/engine.js:468
+msgid "Equation"
+msgstr ""
+
+#: extension/core/engine.js:477
+msgid "Invalid expression"
+msgstr ""
+
+#: extension/core/engine.js:507
+#, c-format
+msgid "Base64 of “%s”"
+msgstr ""
+
+#: extension/core/engine.js:515
+msgid "Decoded from Base64"
+msgstr ""
+
+#: extension/core/engine.js:521
+msgid "Not valid Base64"
+msgstr ""
+
+#: extension/core/engine.js:522
+msgid "Or the decoded data is not readable text"
+msgstr ""
+
+#: extension/core/engine.js:543
+msgid "[Press any key to close]"
+msgstr ""
+
+#: extension/core/engine.js:554
+#, c-format
+msgid "Run in terminal (%s)"
+msgstr ""
+
+#: extension/core/engine.js:560
+msgid "Run in background (no window)"
+msgstr ""
+
+#: extension/core/engine.js:574
+#, c-format
+msgid "Search the web for “%s”"
+msgstr ""
+
+#: extension/core/engine.js:575
+msgid "exact phrase"
+msgstr ""
+
+#: extension/core/engine.js:590
+msgid "Open in browser"
+msgstr ""
+
+#: extension/core/engine.js:606
+msgid "System command"
+msgstr ""
+
+#: extension/core/engine.js:620
+msgid "Application"
+msgstr ""
+
+#: extension/core/files.js:44
+msgid "Folder"
+msgstr ""
+
+#: extension/core/files.js:44
+msgid "File"
+msgstr ""
+
+#: extension/core/files.js:117
+msgid "Open folder"
+msgstr ""
+
+#: extension/core/units.js:11
+msgid "Length"
+msgstr ""
+
+#: extension/core/units.js:25
+msgid "Mass"
+msgstr ""
+
+#: extension/core/units.js:34
+msgid "Time"
+msgstr ""
+
+#: extension/core/units.js:45
+msgid "Volume"
+msgstr ""
+
+#: extension/core/units.js:56
+msgid "Area"
+msgstr ""
+
+#: extension/core/units.js:66
+msgid "Speed"
+msgstr ""
+
+#: extension/core/units.js:75
+msgid "Data size"
+msgstr ""
+
+#: extension/core/units.js:85
+msgid "Data rate"
+msgstr ""
+
+#: extension/core/units.js:93
+msgid "Energy"
+msgstr ""
+
+#: extension/core/units.js:102
+msgid "Power"
+msgstr ""
+
+#: extension/core/units.js:109
+msgid "Pressure"
+msgstr ""
+
+#: extension/core/units.js:117
+msgid "Angle"
+msgstr ""
+
+#: extension/core/units.js:125
+msgid "Frequency"
+msgstr ""
+
+#: extension/core/units.js:134
+msgid "Temperature"
+msgstr ""
+
+#: extension/gnome/platform.js:149
+#, c-format
+msgid "Copied: %s"
+msgstr ""
+
+#: extension/gnome/platform.js:188
+#, c-format
+msgid "Could not open: %s"
+msgstr ""
+
+#: extension/gnome/platform.js:196
+#, c-format
+msgid "Could not start: %s"
+msgstr ""
+
+#: extension/gnome/popup.js:173
+msgid "Calculate, apps, files, :emoji …   “help” lists everything"
+msgstr ""
+
+#: extension/gnome/popup.js:260
+msgid "↵ Use"
+msgstr ""
+
+#: extension/gnome/popup.js:260
+msgid "↵ Run"
+msgstr ""
+
+#: extension/gnome/popup.js:262
+msgid "Tab Complete"
+msgstr ""
+
+#: extension/gnome/popup.js:264
+msgid "Ctrl+↵ Show in folder"
+msgstr ""
+
+#: extension/gnome/popup.js:265
+msgid "Ctrl+C Copy"
+msgstr ""
+
+#: extension/gnome/popup.js:265
+msgid "Esc Close"
+msgstr ""
+
+#: extension/gnome/searchProvider.js:68 extension/prefs.js:159
+msgid "Files & folders"
+msgstr ""
+
+#: extension/prefs.js:31
+msgid "Both"
+msgstr ""
+
+#: extension/prefs.js:32
+msgid "Popup only"
+msgstr ""
+
+#: extension/prefs.js:33
+msgid "GNOME search only"
+msgstr ""
+
+#: extension/prefs.js:77
+msgid "Display"
+msgstr ""
+
+#: extension/prefs.js:78
+msgid "The popup is the PowerToys-Run-style window. In the GNOME search, results appear directly in the Super search."
+msgstr ""
+
+#: extension/prefs.js:82
+msgid "System language"
+msgstr ""
+
+#: extension/prefs.js:84
+msgid "Language"
+msgstr ""
+
+#: extension/prefs.js:85
+msgid "Of the results and hints; applies to this window when reopened. Searching always works in English and German."
+msgstr ""
+
+#: extension/prefs.js:87
+msgid "Show Quick Run in"
+msgstr ""
+
+#: extension/prefs.js:90
+msgid "Popup shortcut (e.g. <Alt>space, <Super>r)"
+msgstr ""
+
+#: extension/prefs.js:106
+msgid "About Alt+Space"
+msgstr ""
+
+#: extension/prefs.js:107
+msgid "GNOME uses Alt+Space for the window menu. While the popup is active, that binding is removed temporarily and restored when Quick Run is disabled."
+msgstr ""
+
+#: extension/prefs.js:115
+msgid "Features"
+msgstr ""
+
+#: extension/prefs.js:122
+msgid "Calculator & equations"
+msgstr ""
+
+#: extension/prefs.js:124
+msgid "Unit conversion"
+msgstr ""
+
+#: extension/prefs.js:126
+msgid "“b64 text” encodes, “b64d …” decodes, Base64 strings are detected automatically"
+msgstr ""
+
+#: extension/prefs.js:128
+msgid "“:fire” or “:feuer” finds 🔥, “:” alone shows recently used ones. Names in English and German"
+msgstr ""
+
+#: extension/prefs.js:129
+msgid "Insert emoji directly"
+msgstr ""
+
+#: extension/prefs.js:130
+msgid "Pastes into the window you were typing in instead of only copying (Ctrl+V, or Ctrl+Shift+V in terminals)"
+msgstr ""
+
+#: extension/prefs.js:133
+msgid "Music control & Spotify"
+msgstr ""
+
+#: extension/prefs.js:134
+msgid "“play”, “pause”, “next”/“weiter”, “musik” control running players; “sp …” searches Spotify"
+msgstr ""
+
+#: extension/prefs.js:135
+msgid "Apps"
+msgstr ""
+
+#: extension/prefs.js:135
+msgid "Names and keywords in English and German"
+msgstr ""
+
+#: extension/prefs.js:136
+msgid "Separate app section in the GNOME search"
+msgstr ""
+
+#: extension/prefs.js:137
+msgid "Only used when “Bilingual GNOME app search” is off"
+msgstr ""
+
+#: extension/prefs.js:140
+msgid "Lock, suspend, log out, restart, power off (e.g. “shutdown” or “ausschalten”)"
+msgstr ""
+
+#: extension/prefs.js:141
+msgid "System commands in the GNOME search too"
+msgstr ""
+
+#: extension/prefs.js:142
+msgid "GNOME only knows the words of the system language"
+msgstr ""
+
+#: extension/prefs.js:144
+msgid "Shell commands"
+msgstr ""
+
+#: extension/prefs.js:144
+msgid "With prefix, e.g. “> htop”"
+msgstr ""
+
+#: extension/prefs.js:145
+msgid "Web search & URLs"
+msgstr ""
+
+#: extension/prefs.js:146
+msgid "With prefix, e.g. “? gnome extensions”, or an address like github.com"
+msgstr ""
+
+#: extension/prefs.js:147
+msgid "Web search as the last popup suggestion"
+msgstr ""
+
+#: extension/prefs.js:147
+msgid "For every input"
+msgstr ""
+
+#: extension/prefs.js:149
+msgid "Literal search"
+msgstr ""
+
+#: extension/prefs.js:150
+msgid "Put text in \"double quotes\" to search for it literally: no calculator, conversion or detection, apps only by exact name, exact-phrase web search."
+msgstr ""
+
+#: extension/prefs.js:160
+msgid "Uses the GNOME search index (LocalSearch), the same one Files uses. “file …”/“datei …” finds files, “folder …”/“ordner …” folders, “~/” or “/” browses a path (Tab completes, Ctrl+Enter shows the item in its folder)."
+msgstr ""
+
+#: extension/prefs.js:170
+msgid "File and folder search"
+msgstr ""
+
+#: extension/prefs.js:172
+msgid "Without prefix in the popup"
+msgstr ""
+
+#: extension/prefs.js:173
+msgid "Matching files and folders appear below apps for every input"
+msgstr ""
+
+#: extension/prefs.js:174
+msgid "Without prefix in the GNOME search"
+msgstr ""
+
+#: extension/prefs.js:175
+msgid "Prefix and path search always work there"
+msgstr ""
+
+#: extension/prefs.js:176
+msgid "Include hidden and technical folders"
+msgstr ""
+
+#: extension/prefs.js:177
+msgid "Dot folders, snap data, node_modules, caches"
+msgstr ""
+
+#: extension/prefs.js:185
+msgid "GNOME’s own search results"
+msgstr ""
+
+#: extension/prefs.js:186
+msgid "Switch off what Quick Run already covers. GNOME’s search providers are system settings (the same as Settings → Search) and stay as set after Quick Run is disabled; results of other extensions are only hidden while Quick Run runs."
+msgstr ""
+
+#: extension/prefs.js:192
+msgid "Bilingual GNOME app search"
+msgstr ""
+
+#: extension/prefs.js:193
+msgid "GNOME’s app grid also finds apps by their English and German names (e.g. “einstellungen” and “settings”). GNOME’s own system actions are replaced by Quick Run’s bilingual ones."
+msgstr ""
+
+#: extension/prefs.js:209
+msgid "Search results of this extension"
+msgstr ""
+
+#: extension/prefs.js:210
+msgid "Search results of this extension (extension currently not running)"
+msgstr ""
+
+#: extension/prefs.js:249
+msgid "External search providers"
+msgstr ""
+
+#: extension/prefs.js:250
+msgid "GNOME’s master switch for all providers above (not the app results)"
+msgstr ""
+
+#: extension/prefs.js:262
+msgid "Quick Run calculates too"
+msgstr ""
+
+#: extension/prefs.js:263
+msgid "Quick Run finds files and folders too"
+msgstr ""
+
+#: extension/prefs.js:298
+msgid "Details"
+msgstr ""
+
+#: extension/prefs.js:301
+msgid "Search engine"
+msgstr ""
+
+#: extension/prefs.js:302
+msgid "Custom URL"
+msgstr ""
+
+#: extension/prefs.js:304
+#, c-format
+msgid "Search URL (%s = search term)"
+msgstr ""
+
+#: extension/prefs.js:332
+msgid "Prefix for shell commands"
+msgstr ""
+
+#: extension/prefs.js:333
+msgid "Prefix for web search"
+msgstr ""
+
+#: extension/prefs.js:334
+msgid "Prefix for emoji search"
+msgstr ""
+
+#: extension/prefs.js:335
+msgid "Terminal (empty = automatic, e.g. ptyxis, kgx, kitty)"
+msgstr ""

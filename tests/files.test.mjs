@@ -4,10 +4,10 @@
 
 import {test} from 'node:test';
 
-import {MoFile} from '../../quickrun@alexschmitz222.github.io/core/moLookup.js';
+import {MoFile} from '../extension/core/moLookup.js';
 import {buildSparql, parseFileQuery, parseSparqlOutput, isNoise, rankScore, splitPath, uriToPath, displayPath}
-    from '../../quickrun@alexschmitz222.github.io/core/fileQuery.js';
-import {checker, readBytes} from './helpers.js';
+    from '../extension/core/fileQuery.js';
+import {checker, readBytes} from './helpers.mjs';
 
 test('file queries', () => {
     const {check, done} = checker();

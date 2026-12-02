@@ -246,7 +246,9 @@ export class GnomePlatform {
                     try {
                         found.push(new MoFile(GLib.file_get_contents(path)[1]));
                         break;
-                    } catch {}
+                    } catch {
+                        // unreadable catalog: try the next one
+                    }
                 }
             }
             this._catalogs.set(domain, found);

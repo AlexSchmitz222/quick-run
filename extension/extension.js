@@ -306,7 +306,9 @@ export default class QuickRunExtension extends Extension {
         let known = [];
         try {
             known = JSON.parse(this._settings.get_string('other-providers') || '[]');
-        } catch {}
+        } catch {
+            // broken setting: start with an empty list
+        }
         const byKey = new Map(known.map(e => [e.key, {...e, active: false}]));
         for (const [key, {name}] of this._others)
             byKey.set(key, {key, name, active: true});

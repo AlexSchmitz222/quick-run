@@ -3,14 +3,15 @@
 // GNOME adapter: SPARQL queries against the real LocalSearch index.
 // Run: gjs -m tests/gnome/files.js
 import GLib from 'gi://GLib';
+import System from 'system';
 import {buildSparql, parseSparqlOutput, uriToPath}
-    from '../../quickrun@alexschmitz222.github.io/core/fileQuery.js';
+    from '../../extension/core/fileQuery.js';
 
 let fail = 0;
 const check = (label, got, want) => {
     const g = JSON.stringify(got), w = JSON.stringify(want);
     if (g !== w) fail++;
-    print(`${g === w ? 'ok  ' : 'FAIL'} ${label.padEnd(30)} → ${g}${g === w ? '' : `   (erwartet: ${w})`}`);
+    print(`${g === w ? 'ok  ' : 'FAIL'} ${label.padEnd(30)} → ${g}${g === w ? '' : `   (expected: ${w})`}`);
 };
 
 // against the real index
@@ -36,4 +37,5 @@ if (tiny) {
 else {
     print('skip: tinysparql not installed');
 }
-print(fail ? `\n${fail} Fehler` : '\nAlles ok');
+print(fail ? `\n${fail} failed` : '\nOK');
+System.exit(fail ? 1 : 0);

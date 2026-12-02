@@ -4,11 +4,11 @@
 
 import {test} from 'node:test';
 
-import {appTerms, literalApps, rankApps} from '../../quickrun@alexschmitz222.github.io/core/apps.js';
+import {appTerms, literalApps, rankApps} from '../extension/core/apps.js';
 import {parseMediaCommand, parseSpotifyQuery, sortPlayers, spotifySearchUri}
-    from '../../quickrun@alexschmitz222.github.io/core/media.js';
-import {EmojiIndex, mergeEmojiItems} from '../../quickrun@alexschmitz222.github.io/core/emoji.js';
-import {checker} from './helpers.js';
+    from '../extension/core/media.js';
+import {EmojiIndex, mergeEmojiItems} from '../extension/core/emoji.js';
+import {checker} from './helpers.mjs';
 
 test('app terms from .desktop fields and language-pack catalogs', () => {
     const {check, done} = checker();

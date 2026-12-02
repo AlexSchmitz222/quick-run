@@ -57,7 +57,9 @@ export function dictSources(langs = LANGS) {
         try {
             mtime = Gio.File.new_for_path(path).query_info('time::modified', 0, null)
                 .get_attribute_uint64('time::modified');
-        } catch {}
+        } catch {
+            // missing dictionary: no mtime, the cache is rebuilt
+        }
         return {path, mtime};
     });
 }

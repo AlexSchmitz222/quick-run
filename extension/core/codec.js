@@ -24,7 +24,7 @@ export function encodeBase64(text) {
  * Returns null unless the result is valid, printable UTF-8 text.
  */
 export function decodeBase64(input) {
-    let s = input.replace(/\s+/g, '').replace(/-/g, '+').replace(/_/g, '/').replace(/=+$/, '');
+    const s = input.replace(/\s+/g, '').replace(/-/g, '+').replace(/_/g, '/').replace(/=+$/, '');
     if (!s || s.length % 4 === 1 || /[^A-Za-z0-9+/]/.test(s))
         return null;
     const bytes = [];
@@ -44,6 +44,7 @@ export function decodeBase64(input) {
         return null;
     }
     // reject binary garbage: allow printable chars plus tab/newline
+    // eslint-disable-next-line no-control-regex -- matching control characters is the point
     if (!text || /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f�]/.test(text))
         return null;
     return text;

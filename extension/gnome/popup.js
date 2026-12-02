@@ -21,25 +21,25 @@ const PANEL_WIDTH = 680;
 
 const ResultRow = GObject.registerClass(
 class ResultRow extends St.Button {
-    _init(result) {
-        super._init({
-            style_class: 'quickrun-row',
+    constructor(result) {
+        super({
+            style_class: 'quick-run-row',
             x_expand: true,
             can_focus: false,
             track_hover: true,
         });
         this.result = result;
 
-        const box = new St.BoxLayout({style_class: 'quickrun-row-box', x_expand: true});
+        const box = new St.BoxLayout({style_class: 'quick-run-row-box', x_expand: true});
         box.add_child(result.emoji
             ? new St.Label({
                 text: result.emoji,
-                style_class: 'quickrun-row-emoji',
+                style_class: 'quick-run-row-emoji',
                 y_align: Clutter.ActorAlign.CENTER,
             })
             : new St.Icon({
                 ...(typeof result.icon === 'string' ? {icon_name: result.icon} : {gicon: result.icon}),
-                style_class: 'quickrun-row-icon',
+                style_class: 'quick-run-row-icon',
                 icon_size: 28,
                 y_align: Clutter.ActorAlign.CENTER,
             }));
@@ -49,11 +49,11 @@ class ResultRow extends St.Button {
             x_expand: true,
             y_align: Clutter.ActorAlign.CENTER,
         });
-        const title = new St.Label({text: result.title, style_class: 'quickrun-row-title'});
+        const title = new St.Label({text: result.title, style_class: 'quick-run-row-title'});
         title.clutter_text.ellipsize = 3; // Pango.EllipsizeMode.END
         text.add_child(title);
         if (result.subtitle) {
-            const sub = new St.Label({text: result.subtitle, style_class: 'quickrun-row-subtitle'});
+            const sub = new St.Label({text: result.subtitle, style_class: 'quick-run-row-subtitle'});
             sub.clutter_text.ellipsize = 3;
             text.add_child(sub);
         }
@@ -82,7 +82,7 @@ export class QuickRunPopup {
     _buildUi() {
         // Full-screen transparent catcher: clicking outside closes the popup.
         this._backdrop = new St.Widget({
-            style_class: 'quickrun-backdrop',
+            style_class: 'quick-run-backdrop',
             reactive: true,
             visible: false,
             x: 0, y: 0,
@@ -97,29 +97,29 @@ export class QuickRunPopup {
         });
 
         this._panel = new St.BoxLayout({
-            style_class: 'quickrun-panel',
+            style_class: 'quick-run-panel',
             orientation: Clutter.Orientation.VERTICAL,
             width: PANEL_WIDTH,
         });
         this._backdrop.add_child(this._panel);
 
         this._entry = new St.Entry({
-            style_class: 'quickrun-entry',
+            style_class: 'quick-run-entry',
             can_focus: true,
             x_expand: true,
-            primary_icon: new St.Icon({icon_name: 'edit-find-symbolic', style_class: 'quickrun-entry-icon'}),
+            primary_icon: new St.Icon({icon_name: 'edit-find-symbolic', style_class: 'quick-run-entry-icon'}),
         });
         this._panel.add_child(this._entry);
 
         this._list = new St.BoxLayout({
-            style_class: 'quickrun-list',
+            style_class: 'quick-run-list',
             orientation: Clutter.Orientation.VERTICAL,
             x_expand: true,
             visible: false,
         });
         // scrolls when the list is taller than ~70 % of the screen (e.g. "help")
         this._scroll = new St.ScrollView({
-            style_class: 'quickrun-scroll',
+            style_class: 'quick-run-scroll',
             hscrollbar_policy: St.PolicyType.NEVER,
             vscrollbar_policy: St.PolicyType.AUTOMATIC,
             overlay_scrollbars: true,
@@ -130,7 +130,7 @@ export class QuickRunPopup {
         this._panel.add_child(this._scroll);
 
         this._hint = new St.Label({
-            style_class: 'quickrun-hint',
+            style_class: 'quick-run-hint',
             visible: false,
         });
         this._panel.add_child(this._hint);
@@ -225,7 +225,7 @@ export class QuickRunPopup {
                 this._render(merged, selectedId);
             }).catch(e => {
                 if (!cancellable.is_cancelled())
-                    logError(e, '[Quick Run] async results');
+                    console.error('[Quick Run] async results', e);
             });
             return GLib.SOURCE_REMOVE;
         });
@@ -300,7 +300,7 @@ export class QuickRunPopup {
                 else
                     result.activate();
             } catch (e) {
-                logError(e, '[Quick Run] activate');
+                console.error('[Quick Run] activate', e);
             }
             return GLib.SOURCE_REMOVE;
         });

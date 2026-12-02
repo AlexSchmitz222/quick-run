@@ -1,12 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: GPL-2.0-or-later -->
 <schemalist>
-  <enum id="org.gnome.shell.extensions.quickrun.Mode">
+  <enum id="org.gnome.shell.extensions.quick-run.Mode">
     <value nick="search" value="0"/>
     <value nick="popup" value="1"/>
     <value nick="both" value="2"/>
   </enum>
-  <schema id="org.gnome.shell.extensions.quickrun" path="/org/gnome/shell/extensions/quickrun/">
-    <key name="mode" enum="org.gnome.shell.extensions.quickrun.Mode">
+  <schema id="org.gnome.shell.extensions.quick-run" path="/org/gnome/shell/extensions/quick-run/">
+    <key name="mode" enum="org.gnome.shell.extensions.quick-run.Mode">
       <default>'both'</default>
       <summary>Where Quick Run appears (GNOME search, popup or both)</summary>
     </key>

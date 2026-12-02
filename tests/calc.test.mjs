@@ -5,13 +5,13 @@
 import {test} from 'node:test';
 import {join} from 'node:path';
 
-import {calculate, convertBase} from '../../quickrun@alexschmitz222.github.io/core/calc.js';
-import {convertUnits} from '../../quickrun@alexschmitz222.github.io/core/units.js';
-import {base64Query, encodeBase64, decodeBase64} from '../../quickrun@alexschmitz222.github.io/core/codec.js';
-import {setTranslator, catalogTranslator, parseMo} from '../../quickrun@alexschmitz222.github.io/core/i18n.js';
-import {EXT, checker, readBytes} from './helpers.js';
+import {calculate, convertBase} from '../extension/core/calc.js';
+import {convertUnits} from '../extension/core/units.js';
+import {base64Query, encodeBase64, decodeBase64} from '../extension/core/codec.js';
+import {setTranslator, catalogTranslator, parseMo} from '../extension/core/i18n.js';
+import {EXT, checker, readBytes} from './helpers.mjs';
 
-const MO = join(EXT, 'locale', 'de', 'LC_MESSAGES', 'quickrun@alexschmitz222.github.io.mo');
+const MO = join(EXT, 'locale', 'de', 'LC_MESSAGES', 'quick-run@alexschmitz222.github.io.mo');
 
 const c = s => { try { return calculate(s)?.text ?? null; } catch (e) { return 'ERR: ' + e.message; } };
 const u = s => convertUnits(s)?.text ?? null;

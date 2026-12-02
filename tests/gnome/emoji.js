@@ -2,14 +2,15 @@
 //
 // GNOME adapter: emoji names from the ibus dictionaries + search over them.
 // Run: gjs -m tests/gnome/emoji.js   (needs /usr/share/ibus/dicts/emoji-{en,de}.dict)
-import {EmojiIndex} from '../../quickrun@alexschmitz222.github.io/core/emoji.js';
-import {buildEntries} from '../../quickrun@alexschmitz222.github.io/gnome/emojiDict.js';
+import {EmojiIndex} from '../../extension/core/emoji.js';
+import System from 'system';
+import {buildEntries} from '../../extension/gnome/emojiDict.js';
 
 let fail = 0;
 const check = (label, got, want) => {
     const ok = got === want;
     if (!ok) fail++;
-    print(`${ok ? 'ok  ' : 'FAIL'} ${label.padEnd(26)} → ${got}${ok ? '' : `   (erwartet: ${want})`}`);
+    print(`${ok ? 'ok  ' : 'FAIL'} ${label.padEnd(26)} → ${got}${ok ? '' : `   (expected: ${want})`}`);
 };
 const t0 = Date.now();
 const idx = new EmojiIndex(buildEntries());
@@ -34,4 +35,5 @@ check('keine Text-Duplikate', idx.search('herz').filter(h => ['♥', '♥️'].i
 check('Farbform behalten', idx.search('red heart')[0]?.emoji, '❤️');
 check('leer', idx.search('').length, 0);
 check('Unsinn', idx.search('qqqxxz').length, 0);
-print(fail ? `\n${fail} Fehler` : '\nAlles ok');
+print(fail ? `\n${fail} failed` : '\nOK');
+System.exit(fail ? 1 : 0);

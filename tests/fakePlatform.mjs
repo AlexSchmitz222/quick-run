@@ -7,11 +7,11 @@
 import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
 
-import {EXT} from './helpers.js';
+import {EXT} from './helpers.mjs';
 
 /** Default settings, read from the GSettings schema so tests and extension agree. */
 export function schemaDefaults() {
-    const xml = readFileSync(join(EXT, 'schemas', 'org.gnome.shell.extensions.quickrun.gschema.xml'), 'utf8');
+    const xml = readFileSync(join(EXT, 'schemas', 'org.gnome.shell.extensions.quick-run.gschema.xml'), 'utf8');
     const decode = t => t.replace(/&gt;/g, '>').replace(/&lt;/g, '<').replace(/&amp;/g, '&')
         .replace(/^<!\[CDATA\[|\]\]>$/g, '');
     const defaults = {};

@@ -1,0 +1,40 @@
+# Changelog
+
+All notable changes to this project are documented in this file.
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [2.0.0] - 2026-12-02
+
+### Changed
+
+- **New UUID `quick-run@alexschmitz222.github.io`** (was `quickrun@…`), settings schema
+  `org.gnome.shell.extensions.quick-run` and emoji cache `~/.cache/quick-run/`. For GNOME
+  this is a new extension: `tools/build.sh install` takes over the settings and the enabled
+  state of an installed 1.x and removes it; see the README for a manual update from a ZIP.
+- Versions follow Semantic Versioning (`version-name` in `metadata.json`).
+- The preferences window content moved to `extension/gnome/prefsUi.js`, so it can be
+  tested without GNOME Shell.
+- `tools/build.sh` gained the modes `test` and `install`; packages are built in `dist/`
+  and checked for missing or unexpected files. `tools/test.sh` is gone.
+- Errors are logged with `console.error()`.
+
+### Fixed
+
+- The gjs tests reported failures but still exited successfully.
+
+## [1.0.0] - 2026-12-01
+
+First release (`"version": 1`).
+
+### Added
+
+- PowerToys-Run-style launcher for GNOME Shell 50: calculator and equation solver, unit
+  conversion, Base64, apps, system commands, shell commands (`>`), web search (`?`), help.
+- Its own popup (Alt+Space) and/or sections in the GNOME search; bilingual app grid
+  (English and German); files and folders via LocalSearch, git repositories.
+- Music control over MPRIS and Spotify search; option to hide other extensions' results.
+- Desktop-neutral core (`core/`) separated from the GNOME frontend (`gnome/`).
+
+[2.0.0]: https://github.com/AlexSchmitz222/quick-run/compare/v1.0.0...v2.0.0
+[1.0.0]: https://github.com/AlexSchmitz222/quick-run/releases/tag/v1.0.0

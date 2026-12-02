@@ -30,7 +30,7 @@ export class EmojiStore {
     /** @param {string} extensionPath */
     constructor(extensionPath) {
         this._builder = GLib.build_filenamev([extensionPath, 'gnome', 'emojiBuild.js']);
-        this._cache = GLib.build_filenamev([GLib.get_user_cache_dir(), 'quickrun', `emoji-v${CACHE_VERSION}.json`]);
+        this._cache = GLib.build_filenamev([GLib.get_user_cache_dir(), 'quick-run', `emoji-v${CACHE_VERSION}.json`]);
         this._index = null;
         this._pending = null;
     }

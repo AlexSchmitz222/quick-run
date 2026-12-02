@@ -1,8 +1,10 @@
-.quickrun-backdrop {
+/* SPDX-License-Identifier: GPL-2.0-or-later */
+
+.quick-run-backdrop {
   background-color: rgba(0, 0, 0, 0.12);
 }
 
-.quickrun-panel {
+.quick-run-panel {
   background-color: rgba(30, 30, 34, 0.96);
   border: 1px solid rgba(255, 255, 255, 0.10);
   border-radius: 18px;
@@ -11,7 +13,7 @@
   spacing: 6px;
 }
 
-.quickrun-entry {
+.quick-run-entry {
   font-size: 18pt;
   padding: 10px 14px;
   border-radius: 12px;
@@ -22,60 +24,60 @@
   selection-background-color: rgba(53, 132, 228, 0.6);
 }
 
-.quickrun-entry:focus {
+.quick-run-entry:focus {
   box-shadow: inset 0 0 0 2px rgba(53, 132, 228, 0.8);
 }
 
-.quickrun-entry StLabel.hint-text {
+.quick-run-entry StLabel.hint-text {
   color: rgba(255, 255, 255, 0.40);
 }
 
-.quickrun-entry-icon {
+.quick-run-entry-icon {
   icon-size: 20px;
   padding-right: 10px;
   color: rgba(255, 255, 255, 0.6);
 }
 
-.quickrun-list {
+.quick-run-list {
   spacing: 2px;
 }
 
-.quickrun-row {
+.quick-run-row {
   border-radius: 10px;
   padding: 8px 12px;
   color: #ffffff;
 }
 
-.quickrun-row:hover,
-.quickrun-row:selected {
+.quick-run-row:hover,
+.quick-run-row:selected {
   background-color: rgba(255, 255, 255, 0.09);
 }
 
-.quickrun-row:selected {
+.quick-run-row:selected {
   background-color: rgba(53, 132, 228, 0.45);
 }
 
-.quickrun-row-emoji {
+.quick-run-row-emoji {
   font-size: 22px;
   width: 28px;
   text-align: center;
 }
 
-.quickrun-row-box {
+.quick-run-row-box {
   spacing: 14px;
 }
 
-.quickrun-row-title {
+.quick-run-row-title {
   font-size: 12.5pt;
   font-weight: bold;
 }
 
-.quickrun-row-subtitle {
+.quick-run-row-subtitle {
   font-size: 9.5pt;
   color: rgba(255, 255, 255, 0.60);
 }
 
-.quickrun-hint {
+.quick-run-hint {
   font-size: 8.5pt;
   color: rgba(255, 255, 255, 0.40);
   padding: 2px 8px 0 8px;

@@ -1,9 +1,15 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
+// Preferences window content (libadwaita).
+// Kept apart from prefs.js so tests can build it without GNOME Shell's resources.
+
 import Adw from 'gi://Adw';
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import Gtk from 'gi://Gtk';
+
+import {N_, _} from '../core/i18n.js';
+import {LANGUAGE_NAMES, applyLanguage, availableLanguages} from './language.js';
 
 let DesktopAppInfo;
 try {
@@ -22,11 +28,6 @@ function makeRow(Cls, props) {
     return r;
 }
 
-import {ExtensionPreferences} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
-
-import {N_, _} from './core/i18n.js';
-import {LANGUAGE_NAMES, applyLanguage, availableLanguages} from './gnome/language.js';
-
 const MODES = [
     ['both', N_('Both')],
     ['popup', N_('Popup only')],
@@ -41,10 +42,17 @@ const ENGINES = [
     ['Bing', 'https://www.bing.com/search?q=%s'],
 ];
 
-export default class QuickRunPrefs extends ExtensionPreferences {
-    fillPreferencesWindow(window) {
-        const settings = this.getSettings();
-        applyLanguage(this, settings.get_string('language'));
+class PrefsBuilder {
+    /**
+     * @param {object} ext  the ExtensionPreferences, or a stand-in with path, metadata,
+     *                      gettext and ngettext (tests)
+     */
+    constructor(ext) {
+        this._ext = ext;
+    }
+
+    fill(window, settings) {
+        applyLanguage(this._ext, settings.get_string('language'));
         window._settings = settings; // keep alive with the window
         window.set_default_size(640, 800);
 
@@ -80,7 +88,7 @@ export default class QuickRunPrefs extends ExtensionPreferences {
         });
 
         const languages = [['', N_('System language')],
-            ...availableLanguages(this).map(code => [code, LANGUAGE_NAMES[code] ?? code])];
+            ...availableLanguages(this._ext).map(code => [code, LANGUAGE_NAMES[code] ?? code])];
         group.add(this._combo(settings, 'language', languages, _('Language'),
             _('Of the results and hints; applies to this window when reopened. ' +
               'Searching always works in English and German.')));
@@ -201,7 +209,9 @@ export default class QuickRunPrefs extends ExtensionPreferences {
         let others = [];
         try {
             others = JSON.parse(settings.get_string('other-providers') || '[]');
-        } catch {}
+        } catch {
+            // broken setting: show no other providers
+        }
         for (const other of others) {
             const extRow = makeRow(Adw.SwitchRow, {
                 title: other.name,
@@ -283,12 +293,16 @@ export default class QuickRunPrefs extends ExtensionPreferences {
                     let defaultDisabled = false;
                     try {
                         defaultDisabled = kf.get_boolean('Shell Search Provider', 'DefaultDisabled');
-                    } catch {}
+                    } catch {
+                        // key is optional
+                    }
                     const app = DesktopAppInfo.new(id);
                     if (!app || seen.has(id))
                         continue;
                     seen.set(id, {id, defaultDisabled, name: app.get_name(), icon: app.get_icon(), note: NOTES[id]});
-                } catch {}
+                } catch {
+                    // unreadable provider file: skip it
+                }
             }
         }
         return [...seen.values()].sort((a, b) => a.name.localeCompare(b.name));
@@ -335,4 +349,9 @@ export default class QuickRunPrefs extends ExtensionPreferences {
         entry('terminal', _('Terminal (empty = automatic, e.g. ptyxis, kgx, kitty)'));
         return group;
     }
+}
+
+/** Fills a preferences window for `ext` with the given settings. */
+export function buildPreferences(window, settings, ext) {
+    new PrefsBuilder(ext).fill(window, settings);
 }

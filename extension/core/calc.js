@@ -428,6 +428,21 @@ function solve(f) {
 
     const roots = [];
     const tol = x => 1e-9 * Math.max(1, Math.abs(x));
+    const newton = x => {
+        for (let k = 0; k < 60; k++) {
+            const h = 1e-7 * Math.max(1, Math.abs(x));
+            const fx = f(x);
+            const d = (f(x + h) - f(x - h)) / (2 * h);
+            if (!Number.isFinite(fx) || !Number.isFinite(d) || d === 0)
+                return x;
+            const nx = x - fx / d;
+            if (Math.abs(nx - x) < tol(x))
+                return nx;
+            x = nx;
+        }
+        return x;
+    };
+
     const addRoot = r0 => {
         // polish with Newton; keep the better of both
         let r = r0;
@@ -457,20 +472,6 @@ function solve(f) {
         return (a + b) / 2;
     };
 
-    const newton = x => {
-        for (let k = 0; k < 60; k++) {
-            const h = 1e-7 * Math.max(1, Math.abs(x));
-            const fx = f(x);
-            const d = (f(x + h) - f(x - h)) / (2 * h);
-            if (!Number.isFinite(fx) || !Number.isFinite(d) || d === 0)
-                return x;
-            const nx = x - fx / d;
-            if (Math.abs(nx - x) < tol(x))
-                return nx;
-            x = nx;
-        }
-        return x;
-    };
 
     for (let i = 0; i < xs.length; i++) {
         const y = ys[i];

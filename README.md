@@ -47,16 +47,28 @@ is part of a standard GNOME installation; without it Quick Run falls back to `fi
 Ready-built releases are in [`releases/`](releases/). Install the newest one:
 
 ```sh
-gnome-extensions install --force releases/quickrun@alexschmitz222.github.io-v<version>.shell-extension.zip
+gnome-extensions install --force releases/quick-run@alexschmitz222.github.io-v<version>.shell-extension.zip
 ```
 
 On Wayland, GNOME only picks up new extensions after logging out and in again. Then:
 
 ```sh
-gnome-extensions enable quickrun@alexschmitz222.github.io
+gnome-extensions enable quick-run@alexschmitz222.github.io
 ```
 
 To update, install the newer ZIP the same way and log out and in.
+
+**Coming from 1.x (`quickrun@alexschmitz222.github.io`).** Version 2.0.0 has a new UUID,
+so GNOME treats it as a new extension. `tools/build.sh install` takes care of everything.
+When installing the ZIP by hand, first carry over the settings and remove the old one:
+
+```sh
+gnome-extensions disable quickrun@alexschmitz222.github.io
+dconf dump /org/gnome/shell/extensions/quickrun/ | grep -v '^freed-wm-bindings=' \
+    | dconf load /org/gnome/shell/extensions/quick-run/
+gnome-extensions uninstall quickrun@alexschmitz222.github.io
+dconf reset -f /org/gnome/shell/extensions/quickrun/
+```
 
 ### From source (development)
 
@@ -64,11 +76,14 @@ To update, install the newer ZIP the same way and log out and in.
 git clone https://github.com/AlexSchmitz222/quick-run.git
 cd quick-run
 tools/build.sh
-ln -s "$PWD/quickrun@alexschmitz222.github.io" ~/.local/share/gnome-shell/extensions/quickrun@alexschmitz222.github.io
+ln -s "$PWD/extension" ~/.local/share/gnome-shell/extensions/quick-run@alexschmitz222.github.io
 ```
 
 `tools/build.sh` compiles the settings schema and the translations in place. After
 updating (`git pull`), run it again and log out and in.
+
+To install the current source as a proper package instead (tests run first, a development
+symlink is replaced), run `tools/build.sh install`.
 
 ## Usage
 
@@ -122,9 +137,9 @@ Keys in the popup:
 Everything stays local. Quick Run sends nothing anywhere by itself; only a web search or
 URL you choose opens in your browser. It writes:
 
-- its settings to dconf (`/org/gnome/shell/extensions/quickrun/`), including the list of
+- its settings to dconf (`/org/gnome/shell/extensions/quick-run/`), including the list of
   recently used emoji
-- an emoji cache to `~/.cache/quickrun/` (built from ibus' emoji dictionaries)
+- an emoji cache to `~/.cache/quick-run/` (built from ibus' emoji dictionaries)
 
 File search only reads the GNOME search index and the file system.
 
@@ -157,12 +172,15 @@ File search only reads the GNOME search index and the file system.
 Source strings are English. Translations live in `po/`:
 
 ```sh
-tools/i18n.py check             # list missing and unused translations
-tools/build.sh                  # compile into quickrun@…/locale/
+tools/i18n.py update            # refresh po/*.pot and merge into po/*.po
+cp po/*.pot po/fr.po            # start a new language, then fill in the msgstr lines
+tools/i18n.py check             # list missing translations
+tools/build.sh                  # compile into extension/locale/
 ```
 
-`tools/i18n.py` needs no gettext tools. To add a language, create `po/<lang>.po` with the
-same `msgid`s as `po/de.po`; it appears in the language setting once compiled.
+`tools/i18n.py` uses `xgettext`/`msgmerge`/`msgfmt` when installed and falls back to a
+small built-in implementation otherwise. New languages automatically appear in the
+language setting once compiled.
 
 The language setting does not change GNOME's locale: for a language other than the system
 one the extension reads its own compiled catalog. Searching always understands English and
@@ -176,16 +194,16 @@ only a new adapter and UI.
 
 - `core/` – plain ES modules without `gi://` or `resource://` imports. They run under
   GJS and node. Everything the core needs from the desktop goes through one injected
-  `platform` object; its contract is documented in [`core/platform.js`](quickrun@alexschmitz222.github.io/core/platform.js)
+  `platform` object; its contract is documented in [`core/platform.js`](extension/core/platform.js)
   (`missingMembers()` checks an adapter against it).
 - `gnome/` – the GNOME Shell adapter (`platform.js`: Gio, Shell, St, Clutter) and the
   GNOME UI (popup, search sections, preferences helpers).
 
 ```
-quickrun@alexschmitz222.github.io/
+extension/
   extension.js          GNOME: enable/disable, shortcut, search sections, app-grid merge,
                         other extensions' providers
-  prefs.js              GNOME: preferences window (libadwaita)
+  prefs.js              GNOME: preferences entry point (content in gnome/prefsUi.js)
   core/                 desktop-neutral, node-testable
     engine.js           query → ranked results (routing, help, calculator, web, shell,
                         system commands, music, emoji, apps, files)
@@ -203,29 +221,35 @@ quickrun@alexschmitz222.github.io/
     emojiDict.js        reads the ibus emoji dictionaries
     emojiCache.js       emoji JSON cache, built by emojiBuild.js in a background process
     language.js         language setting (system or override)
+    prefsUi.js          preferences window (libadwaita)
   schemas/              GSettings schema
 po/                     translations
-tests/
-  core/                 node --test: core modules and the engine with a fake adapter
-                        (fakePlatform.js shows what a new frontend has to provide)
-  gnome/                gjs: ibus dictionaries, LocalSearch index, MPRIS with a fake player
+tests/                  node --test: core modules and the engine with a fake adapter
+                        (fakePlatform.mjs shows what a new frontend has to provide)
+  gnome/                gjs: preferences, ibus dictionaries, LocalSearch index,
+                        MPRIS with a fake player (fixtures/)
 tools/
-  build.sh              compile schema and translations; "pack" builds the zip,
-                        "release" also stores it in releases/
-  i18n.py               check and compile translations
-  test.sh               all tests (node + gjs)
+  build.sh              compile, test, pack, install and release (see below)
+  i18n.py               extract, update, compile and check translations
 ```
 
-**Tests**:
+**Build script** (`tools/build.sh`):
 
 ```sh
-npm test                # core under node (no GNOME needed)
-tools/test.sh           # core + GNOME adapter tests
+tools/build.sh           # compile schema and translations in place (symlinked dev install)
+tools/build.sh test      # core tests (node), ESLint, translation check, gjs tests
+tools/build.sh pack      # dist/<uuid>.shell-extension.zip, checked for missing or extra files
+tools/build.sh install   # test + pack + install for this user (migrates from 1.x)
+tools/build.sh release   # test + pack + releases/<uuid>-v<version>.shell-extension.zip
 ```
 
-**Package**: `tools/build.sh pack` creates `build/<uuid>.shell-extension.zip`;
-`tools/build.sh release` also stores it as `releases/<uuid>-v<version>.shell-extension.zip`
-(bump `"version"` in `metadata.json` first – existing releases are not overwritten).
+The tests need Node.js (development only): run `npm install` once. ESLint follows the
+[GJS style guide](https://gjs.guide/guides/gjs/style-guide.html).
+
+**Release**: raise `version-name` in `extension/metadata.json`, add a section to
+`CHANGELOG.md`, run `tools/build.sh release` (it refuses to overwrite an existing release
+and needs the CHANGELOG section), commit as `Release <version>` and tag `v<version>`.
+Release packages are committed.
 
 **Shell log**: `journalctl -f -o cat /usr/bin/gnome-shell`
 

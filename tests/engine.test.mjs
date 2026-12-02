@@ -6,11 +6,11 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 
-import {Engine} from '../../quickrun@alexschmitz222.github.io/core/engine.js';
-import {missingMembers} from '../../quickrun@alexschmitz222.github.io/core/platform.js';
-import {EmojiIndex, mergeEmojiItems} from '../../quickrun@alexschmitz222.github.io/core/emoji.js';
-import {setTranslator} from '../../quickrun@alexschmitz222.github.io/core/i18n.js';
-import {fakePlatform} from './fakePlatform.js';
+import {Engine} from '../extension/core/engine.js';
+import {missingMembers} from '../extension/core/platform.js';
+import {EmojiIndex, mergeEmojiItems} from '../extension/core/emoji.js';
+import {setTranslator} from '../extension/core/i18n.js';
+import {fakePlatform} from './fakePlatform.mjs';
 
 setTranslator(); // English source strings
 

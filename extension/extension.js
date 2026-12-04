@@ -99,7 +99,7 @@ export default class QuickRunExtension extends Extension {
 
         // The popup also backs the "click on the Quick Run header" action, so it
         // is created whenever anything is enabled; only the shortcut depends on mode.
-        this._popup ??= new QuickRunPopup(this._engine, this._platform);
+        this._popup ??= new QuickRunPopup(this._engine, this._platform, () => this.openPreferences());
         if (wantPopup)
             this._bindKey();
         else

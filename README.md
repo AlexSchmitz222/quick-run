@@ -1,3 +1,5 @@
+<img src="docs/logo.svg" alt="" width="96" align="right">
+
 # Quick Run
 
 A launcher for GNOME Shell in the spirit of PowerToys Run: one small search box that
@@ -89,7 +91,8 @@ symlink is replaced), run `tools/build.sh install`.
 
 ## Usage
 
-Press <kbd>Alt</kbd>+<kbd>Space</kbd> (configurable) or just type in the GNOME search.
+Press <kbd>Alt</kbd>+<kbd>Space</kbd> (configurable) or just type in the GNOME search. The gear in
+the popup's header opens the preferences.
 
 | Input | Result |
 |---|---|
@@ -258,3 +261,5 @@ Release packages are committed.
 ## License
 
 GPL-2.0-or-later, see [LICENSE](LICENSE).
+
+The logo (`docs/logo.svg`) combines the icons "magnify" and "lightning-bolt" from [Material Design Icons](https://pictogrammers.com/library/mdi/) by Pictogrammers, Apache-2.0.

@@ -13,6 +13,7 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {ensureActorVisibleInScrollView} from 'resource:///org/gnome/shell/misc/animationUtils.js';
 
 import {_} from '../core/i18n.js';
+import {headerRow} from './settingsButton.js';
 
 const MAX_RESULTS = 9;
 const MAX_HELP_RESULTS = 20;
@@ -70,9 +71,11 @@ class ResultRow extends St.Button {
 });
 
 export class QuickRunPopup {
-    constructor(engine, platform) {
+    /** onSettings: opens the preferences (the gear in the header). */
+    constructor(engine, platform, onSettings) {
         this._engine = engine;
         this._platform = platform;
+        this._onSettings = onSettings;
         this._grab = null;
         this._rows = [];
         this._selected = 0;
@@ -109,6 +112,11 @@ export class QuickRunPopup {
             x_expand: true,
             primary_icon: new St.Icon({icon_name: 'edit-find-symbolic', style_class: 'quick-run-entry-icon'}),
         });
+        // name and settings button above the search box
+        this._panel.add_child(headerRow('quick-run', 'Quick Run', () => {
+            this.close();
+            this._onSettings();
+        }));
         this._panel.add_child(this._entry);
 
         this._list = new St.BoxLayout({

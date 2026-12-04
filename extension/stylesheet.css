@@ -82,3 +82,27 @@
   color: rgba(255, 255, 255, 0.40);
   padding: 2px 8px 0 8px;
 }
+
+/* Header (name and settings button): the same in all of the author's extensions */
+.quick-run-header {
+  padding: 4px 6px 6px 12px;
+}
+
+.quick-run-header-title {
+  font-weight: bold;
+}
+
+.quick-run-settings-button {
+  padding: 4px;
+  border-radius: 99px;
+}
+
+.quick-run-settings-button:hover,
+.quick-run-settings-button:focus {
+  background-color: rgba(127, 127, 127, 0.2);
+}
+
+.quick-run-settings-button StIcon {
+  icon-size: 14px;
+  color: rgba(127, 127, 127, 1);
+}

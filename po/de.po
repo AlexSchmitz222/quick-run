@@ -394,31 +394,31 @@ msgstr "Konnte nicht öffnen: %s"
 msgid "Could not start: %s"
 msgstr "Konnte nicht starten: %s"
 
-#: extension/gnome/popup.js:173
+#: extension/gnome/popup.js:192
 msgid "Calculate, apps, files, :emoji …   “help” lists everything"
 msgstr "Rechnen, Apps, Dateien, :Emoji …   „hilfe“ zeigt alles"
 
-#: extension/gnome/popup.js:260
+#: extension/gnome/popup.js:282
 msgid "↵ Use"
 msgstr "↵ Übernehmen"
 
-#: extension/gnome/popup.js:260
+#: extension/gnome/popup.js:282
 msgid "↵ Run"
 msgstr "↵ Ausführen"
 
-#: extension/gnome/popup.js:262
+#: extension/gnome/popup.js:284
 msgid "Tab Complete"
 msgstr "Tab Vervollständigen"
 
-#: extension/gnome/popup.js:264
+#: extension/gnome/popup.js:286
 msgid "Ctrl+↵ Show in folder"
 msgstr "Strg+↵ Im Ordner zeigen"
 
-#: extension/gnome/popup.js:265
+#: extension/gnome/popup.js:287
 msgid "Ctrl+C Copy"
 msgstr "Strg+C Kopieren"
 
-#: extension/gnome/popup.js:265
+#: extension/gnome/popup.js:287
 msgid "Esc Close"
 msgstr "Esc Schließen"
 
@@ -674,3 +674,7 @@ msgstr "Präfix für die Emoji-Suche"
 #: extension/gnome/prefsUi.js:349
 msgid "Terminal (empty = automatic, e.g. ptyxis, kgx, kitty)"
 msgstr "Terminal (leer = automatisch, z. B. ptyxis, kgx, kitty)"
+
+#: extension/gnome/settingsButton.js:19
+msgid "Settings"
+msgstr "Einstellungen"

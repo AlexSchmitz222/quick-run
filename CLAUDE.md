@@ -17,3 +17,7 @@ in the user's global CLAUDE.md; this file only adds what is specific to Quick Ru
   coupling to Quick Actions.
 - `tests/gnome/files.js` runs against the real LocalSearch index; checks there must not
   depend on what LocalSearch happens to index (the git-repo check is only reported).
+- Header row (name left, gear right) and the logo follow the global CLAUDE.md ("Kopfzeile mit
+  Einstellungen-Knopf", "Logo"): `gnome/settingsButton.js` is the same file in all of the
+  author's extensions (only the SPDX line differs) but not a synced shared file – change it
+  in all of them at once. Logo source: `docs/logo.svg` (Material Design Icons, Apache-2.0).

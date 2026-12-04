@@ -395,31 +395,31 @@ msgstr ""
 msgid "Could not start: %s"
 msgstr ""
 
-#: extension/gnome/popup.js:173
+#: extension/gnome/popup.js:192
 msgid "Calculate, apps, files, :emoji …   “help” lists everything"
 msgstr ""
 
-#: extension/gnome/popup.js:260
+#: extension/gnome/popup.js:282
 msgid "↵ Use"
 msgstr ""
 
-#: extension/gnome/popup.js:260
+#: extension/gnome/popup.js:282
 msgid "↵ Run"
 msgstr ""
 
-#: extension/gnome/popup.js:262
+#: extension/gnome/popup.js:284
 msgid "Tab Complete"
 msgstr ""
 
-#: extension/gnome/popup.js:264
+#: extension/gnome/popup.js:286
 msgid "Ctrl+↵ Show in folder"
 msgstr ""
 
-#: extension/gnome/popup.js:265
+#: extension/gnome/popup.js:287
 msgid "Ctrl+C Copy"
 msgstr ""
 
-#: extension/gnome/popup.js:265
+#: extension/gnome/popup.js:287
 msgid "Esc Close"
 msgstr ""
 
@@ -674,4 +674,8 @@ msgstr ""
 
 #: extension/gnome/prefsUi.js:349
 msgid "Terminal (empty = automatic, e.g. ptyxis, kgx, kitty)"
+msgstr ""
+
+#: extension/gnome/settingsButton.js:19
+msgid "Settings"
 msgstr ""

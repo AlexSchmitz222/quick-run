@@ -34,6 +34,8 @@ language: `shutdown` and `ausschalten`, `settings` and `einstellungen`, `:fire` 
   the shell runs in another language (names are read from the language packs)
 - **GNOME's own results** – switch off GNOME's search providers that Quick Run already
   covers, and hide search results that other extensions add (e.g. Ubuntu's web search)
+- **Shortcuts from [Quick Actions](https://github.com/AlexSchmitz222/quick-actions)**: show Quick Run or open it straight in web search, shell
+  or emoji mode – e.g. on keys of your own next to Alt+Space
 - **Translations**: English, German – follows the system language or can be set per extension
 
 ## Installation

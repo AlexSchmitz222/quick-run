@@ -14,6 +14,8 @@ import {applyLanguage} from './gnome/language.js';
 import {GnomePlatform} from './gnome/platform.js';
 import {QuickRunPopup} from './gnome/popup.js';
 import {QuickRunSearchProvider, SECTIONS} from './gnome/searchProvider.js';
+import {ActionsService} from './gnome/actions.js';
+import {PROVIDER, popupText, quickRunActions} from './core/actions.js';
 
 const WM_SCHEMA = 'org.gnome.desktop.wm.keybindings';
 const WM_KEY = 'activate-window-menu';
@@ -42,6 +44,7 @@ export default class QuickRunExtension extends Extension {
         ];
         this._restoreWmBindings(); // in case the shell crashed last time
         this._apply();
+        this._startActions();
         this._watchOtherProviders();
         // build the bilingual app index before the first search
         this._warmUpId = GLib.idle_add(GLib.PRIORITY_LOW, () => {
@@ -52,6 +55,8 @@ export default class QuickRunExtension extends Extension {
     }
 
     disable() {
+        this._actions?.destroy();
+        this._actions = null;
         if (this._warmUpId) {
             GLib.source_remove(this._warmUpId);
             this._warmUpId = 0;
@@ -325,14 +330,14 @@ export default class QuickRunExtension extends Extension {
         this._providers = null;
     }
 
-    _openPopupFromOverview(text) {
+    _openPopupFromOverview(text, options = {}) {
         // The shell hides the overview right after launchSearch(); open once done.
         if (this._overviewHiddenId)
             Main.overview.disconnect(this._overviewHiddenId);
         this._overviewHiddenId = Main.overview.connect('hidden', () => {
             Main.overview.disconnect(this._overviewHiddenId);
             this._overviewHiddenId = 0;
-            this._popup?.open(text);
+            this._popup?.open(text, options);
         });
     }
 
@@ -345,15 +350,51 @@ export default class QuickRunExtension extends Extension {
         Main.wm.addKeybinding('popup-shortcut', this._settings,
             Meta.KeyBindingFlags.IGNORE_AUTOREPEAT,
             Shell.ActionMode.NORMAL | Shell.ActionMode.OVERVIEW | Shell.ActionMode.POPUP,
-            () => {
-                if (Main.overview.visible && !this._popup.isOpen) {
-                    Main.overview.hide();
-                    this._openPopupFromOverview('');
-                } else {
-                    this._popup.toggle();
-                }
-            });
+            () => this._togglePopup());
         this._keybound = true;
+    }
+
+    _togglePopup() {
+        if (Main.overview.visible && !this._popup.isOpen) {
+            Main.overview.hide();
+            this._openPopupFromOverview('');
+        } else {
+            this._popup.toggle();
+        }
+    }
+
+    // ------------------------------------------- actions for other extensions
+
+    // Quick Actions (keyboard shortcuts) can open the popup, also with a prefix already
+    // typed; see core/actions.js.
+    _startActions() {
+        const get = key => (key.startsWith('enable-') ? this._settings.get_boolean(key) : this._settings.get_string(key));
+        try {
+            this._actions = new ActionsService(PROVIDER, {
+                list: () => quickRunActions(get),
+                activate: id => {
+                    const text = popupText(id, get);
+                    if (text === null || !this._popup)
+                        return false;
+                    if (text === '') {
+                        this._togglePopup();
+                    } else if (Main.overview.visible) {
+                        Main.overview.hide();
+                        this._openPopupFromOverview(text, {typed: true});
+                    } else {
+                        this._popup.open(text, {typed: true});
+                    }
+                    return true;
+                },
+            });
+        } catch (e) {
+            console.warn(`Quick Run: actions for other extensions are not available: ${e.message}`);
+            this._actions = null;
+            return;
+        }
+        // labels follow the language, the list follows the feature switches
+        this._settingsIds.push(...['language', 'enable-web', 'enable-shell', 'enable-emoji'].map(key =>
+            this._settings.connect(`changed::${key}`, () => this._actions?.changed())));
     }
 
     _unbindKey() {

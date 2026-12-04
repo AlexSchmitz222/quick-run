@@ -152,10 +152,19 @@ export class QuickRunPopup {
             this.open();
     }
 
-    open(text = '') {
+    /**
+     * @param {string} text  initial query
+     * @param {object} [options]
+     * @param {boolean} [options.typed]  the text is a typed prefix (e.g. '? ' from a Quick
+     *   Actions shortcut): put the cursor behind it instead of selecting it
+     */
+    open(text = '', {typed = false} = {}) {
         if (this.isOpen) {
-            if (text)
+            if (text) {
                 this._entry.set_text(text);
+                if (typed)
+                    this._entry.clutter_text.set_cursor_position(-1);
+            }
             return;
         }
         const monitor = Main.layoutManager.currentMonitor;
@@ -180,7 +189,10 @@ export class QuickRunPopup {
         this._entry.set_text(text);
         this._update();
         global.stage.set_key_focus(this._entry);
-        this._entry.clutter_text.set_selection(0, -1);
+        if (typed)
+            this._entry.clutter_text.set_cursor_position(-1);
+        else
+            this._entry.clutter_text.set_selection(0, -1);
     }
 
     close() {

@@ -1,0 +1,19 @@
+# Quick Run – notes for Claude Code
+
+The general rules for extensions (layout, build script, releases, language, shared files) are
+in the user's global CLAUDE.md; this file only adds what is specific to Quick Run.
+
+## Project-specific notes
+
+- Quick Run keeps its own popup shortcut (`popup-shortcut`, Alt+Space, freeing GNOME's
+  window-menu binding while active). Other shortcuts live in Quick Actions.
+- Actions for other extensions (since 2.1.0): `core/actions.js` lists them (`open-popup`,
+  `web-search`, `run-command`, `emoji` – the last three type the configured prefix and only
+  exist while their feature is on); `gnome/actions.js` exports
+  `io.github.alexschmitz222.Actions1` as provider `QuickRun` on
+  `/io/github/alexschmitz222/Actions/QuickRun` (contract: quick-actions' `HACKING.md`
+  "Actions1"; the same generic file is used in all extensions). `QuickRunPopup.open(text,
+  {typed: true})` puts the cursor behind a typed prefix instead of selecting it. No direct JS
+  coupling to Quick Actions.
+- `tests/gnome/files.js` runs against the real LocalSearch index; checks there must not
+  depend on what LocalSearch happens to index (the git-repo check is only reported).

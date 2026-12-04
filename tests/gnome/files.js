@@ -25,14 +25,17 @@ if (tiny) {
     const rows = parseSparqlOutput(new TextDecoder().decode(out));
     const files = parseSparqlOutput(new TextDecoder().decode(GLib.spawn_sync(null, [tiny, 'query', '--dbus-service',
         'org.freedesktop.LocalSearch3', buildSparql(repoName, 'files')], null, 0, null)[1]));
-    check('Index: Repo nicht unter Dateien', files.some(x => uriToPath(x.uri) === repo), false);
+    check('Index: repo not among files', files.some(x => uriToPath(x.uri) === repo), false);
     // git repositories are not indexed (LocalSearch ignores folders containing .git);
     // files.js covers them with a shallow find. Check a plain indexed folder instead.
     const docs = GLib.path_get_dirname(repo);
     const docRows = parseSparqlOutput(new TextDecoder().decode(GLib.spawn_sync(null, [tiny, 'query', '--dbus-service',
         'org.freedesktop.LocalSearch3', buildSparql(GLib.path_get_basename(docs), 'folders')], null, 0, null)[1]));
-    check('Index: Ordner gefunden', docRows.some(x => uriToPath(x.uri) === docs && x.isDir), true);
-    check('Index: Git-Repo ignoriert (erwartet)', rows.some(x => uriToPath(x.uri) === repo), false);
+    check('Index: plain folder found', docRows.some(x => uriToPath(x.uri) === docs && x.isDir), true);
+    // Whether LocalSearch lists the repository folder itself depends on its version and
+    // index state; files.js finds git repositories with its own shallow search either way.
+    // So this is only reported, not checked.
+    print(`info Index: git repo folder listed → ${rows.some(x => uriToPath(x.uri) === repo)}`);
 }
 else {
     print('skip: tinysparql not installed');

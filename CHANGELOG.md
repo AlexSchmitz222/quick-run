@@ -4,6 +4,19 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.1.0] - 2026-12-04
+
+### Added
+
+- Actions for other extensions over D-Bus (`io.github.alexschmitz222.Actions1`, provider
+  `QuickRun`), e.g. for keyboard shortcuts in Quick Actions: show Quick Run, and open it with
+  the web search, shell or emoji prefix already typed (cursor behind the prefix).
+
+### Changed
+
+- The gjs file-index test only reports whether LocalSearch lists a git repository folder
+  (that depends on the index, not on Quick Run) and prints English labels.
+
 ## [2.0.0] - 2026-12-02
 
 ### Changed
@@ -36,5 +49,6 @@ First release (`"version": 1`).
 - Music control over MPRIS and Spotify search; option to hide other extensions' results.
 - Desktop-neutral core (`core/`) separated from the GNOME frontend (`gnome/`).
 
+[2.1.0]: https://github.com/AlexSchmitz222/quick-run/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/AlexSchmitz222/quick-run/compare/v1.0.0...v2.0.0
 [1.0.0]: https://github.com/AlexSchmitz222/quick-run/releases/tag/v1.0.0

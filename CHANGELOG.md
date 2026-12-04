@@ -4,6 +4,13 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.2.1] - 2026-12-04
+
+### Changed
+
+- The Quick Run icon is redrawn from Material Design Icons (Pictogrammers) – a magnifier with
+  a lightning bolt, as before, in the style of the author's other extensions.
+
 ## [2.2.0] - 2026-12-04
 
 ### Added

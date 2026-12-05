@@ -14,6 +14,7 @@ import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import {_} from '../core/i18n.js';
+import {icon as namedIcon} from './icons.js';
 
 function emojiActor(emoji, size) {
     return new St.Label({
@@ -62,7 +63,7 @@ export class QuickRunSearchProvider {
         // GNOME draws providers with an appInfo as a list with a header,
         // providers without one as an icon grid.
         if (section.key === 'main') {
-            const icon = Gio.FileIcon.new(extension.dir.resolve_relative_path('icons/quick-run-symbolic.svg'));
+            const icon = namedIcon('quick-run-symbolic');
             this.appInfo = headerInfo(this.id, () => 'Quick Run', icon);
         } else if (section.key === 'files') {
             this.appInfo = headerInfo(this.id, () => _('Files & folders'),
@@ -93,7 +94,7 @@ export class QuickRunSearchProvider {
             name: r.title,
             description: r.subtitle,
             createIcon: size => r.emoji ? emojiActor(r.emoji, size) : new St.Icon({
-                ...(typeof r.icon === 'string' ? {icon_name: r.icon} : {gicon: r.icon}),
+                gicon: typeof r.icon === 'string' ? namedIcon(r.icon) : r.icon,
                 icon_size: size,
             }),
         }));

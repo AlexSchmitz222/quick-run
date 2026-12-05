@@ -15,6 +15,7 @@ import {GnomePlatform} from './gnome/platform.js';
 import {QuickRunPopup} from './gnome/popup.js';
 import {QuickRunSearchProvider, SECTIONS} from './gnome/searchProvider.js';
 import {ActionsService} from './gnome/actions.js';
+import {setIconsDir} from './gnome/icons.js';
 import {PROVIDER, popupText, quickRunActions} from './core/actions.js';
 
 const WM_SCHEMA = 'org.gnome.desktop.wm.keybindings';
@@ -22,6 +23,7 @@ const WM_KEY = 'activate-window-menu';
 
 export default class QuickRunExtension extends Extension {
     enable() {
+        setIconsDir(this.dir.get_child('icons'), 'quick-run');
         this._settings = this.getSettings();
         applyLanguage(this, this._settings.get_string('language'));
         // desktop-neutral core (core/) + GNOME adapter (gnome/), see core/platform.js
@@ -79,6 +81,7 @@ export default class QuickRunExtension extends Extension {
         this._platform = null;
         this._settings = null;
         setTranslator();
+        setIconsDir(null);
     }
 
     _apply() {

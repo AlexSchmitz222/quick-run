@@ -9,7 +9,8 @@ import GLib from 'gi://GLib';
 import Gtk from 'gi://Gtk';
 
 import {N_, _} from '../core/i18n.js';
-import {LANGUAGE_NAMES, applyLanguage, availableLanguages} from './language.js';
+import {applyLanguage} from './language.js';
+import {addLanguageGroup, addPage, preparePreferences} from './prefsCommon.js';
 
 let DesktopAppInfo;
 try {
@@ -54,16 +55,16 @@ class PrefsBuilder {
     fill(window, settings) {
         applyLanguage(this._ext, settings.get_string('language'));
         window._settings = settings; // keep alive with the window
-        window.set_default_size(640, 800);
-
-        const page = new Adw.PreferencesPage({title: 'Quick Run', icon_name: 'system-search-symbolic'});
-        window.add(page);
+        preparePreferences(window, this._ext, 'quick-run');
+        const page = addPage(window, this._ext, _('General'), 'preferences-system-symbolic');
 
         page.add(this._displayGroup(settings));
         page.add(this._featureGroup(settings));
         page.add(this._fileGroup(settings));
         page.add(this._gnomeSearchGroup(settings));
         page.add(this._detailGroup(settings));
+        addLanguageGroup(page, settings, this._ext,
+            _('The language of the results and hints. Searching always works in English and German.'));
     }
 
     _combo(settings, key, options, title, subtitle = '') {
@@ -87,11 +88,6 @@ class PrefsBuilder {
                 'results appear directly in the Super search.'),
         });
 
-        const languages = [['', N_('System language')],
-            ...availableLanguages(this._ext).map(code => [code, LANGUAGE_NAMES[code] ?? code])];
-        group.add(this._combo(settings, 'language', languages, _('Language'),
-            _('Of the results and hints; applies to this window when reopened. ' +
-              'Searching always works in English and German.')));
         group.add(this._combo(settings, 'mode', MODES, _('Show Quick Run in')));
 
         const keyRow = makeRow(Adw.EntryRow, {

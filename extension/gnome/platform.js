@@ -19,6 +19,7 @@ import {MoFile} from '../core/moLookup.js';
 import {missingMembers} from '../core/platform.js';
 import {EmojiStore} from './emojiCache.js';
 import {callPlayer, listPlayers} from './mpris.js';
+import {icon as namedIcon} from './icons.js';
 
 Gio._promisify(Gio.Subprocess.prototype, 'communicate_utf8_async');
 Gio._promisify(Gio.File.prototype, 'enumerate_children_async');
@@ -145,7 +146,7 @@ export class GnomePlatform {
         try {
             Main.osdWindowManager.showOne(
                 global.display.get_current_monitor(),
-                new Gio.ThemedIcon({name: 'edit-copy-symbolic'}),
+                namedIcon('edit-copy-symbolic'),
                 format(_('Copied: %s'), preview(text, 40)));
         } catch (e) {
             console.warn(`[Quick Run] OSD failed: ${e.message}`);

@@ -123,7 +123,7 @@ msgstr "Gleichungen lösen"
 msgid "Convert units"
 msgstr "Einheiten umrechnen"
 
-#: extension/core/engine.js:253 extension/gnome/prefsUi.js:135
+#: extension/core/engine.js:253 extension/gnome/prefsUi.js:131
 msgid "Emoji"
 msgstr "Emoji"
 
@@ -131,7 +131,7 @@ msgstr "Emoji"
 msgid "recently used"
 msgstr "zuletzt benutzt"
 
-#: extension/core/engine.js:255 extension/gnome/prefsUi.js:133
+#: extension/core/engine.js:255 extension/gnome/prefsUi.js:129
 msgid "Base64"
 msgstr "Base64"
 
@@ -147,7 +147,7 @@ msgstr "In Spotify suchen"
 msgid "Start apps"
 msgstr "Apps starten"
 
-#: extension/core/engine.js:261 extension/gnome/prefsUi.js:147
+#: extension/core/engine.js:261 extension/gnome/prefsUi.js:143
 msgid "System commands"
 msgstr "Systembefehle"
 
@@ -379,302 +379,315 @@ msgstr "Frequenz"
 msgid "Temperature"
 msgstr "Temperatur"
 
-#: extension/gnome/platform.js:149
+#: extension/gnome/platform.js:150
 #, c-format
 msgid "Copied: %s"
 msgstr "Kopiert: %s"
 
-#: extension/gnome/platform.js:188
+#: extension/gnome/platform.js:189
 #, c-format
 msgid "Could not open: %s"
 msgstr "Konnte nicht öffnen: %s"
 
-#: extension/gnome/platform.js:196
+#: extension/gnome/platform.js:197
 #, c-format
 msgid "Could not start: %s"
 msgstr "Konnte nicht starten: %s"
 
-#: extension/gnome/popup.js:192
+#: extension/gnome/popup.js:191
 msgid "Calculate, apps, files, :emoji …   “help” lists everything"
 msgstr "Rechnen, Apps, Dateien, :Emoji …   „hilfe“ zeigt alles"
 
-#: extension/gnome/popup.js:282
+#: extension/gnome/popup.js:281
 msgid "↵ Use"
 msgstr "↵ Übernehmen"
 
-#: extension/gnome/popup.js:282
+#: extension/gnome/popup.js:281
 msgid "↵ Run"
 msgstr "↵ Ausführen"
 
-#: extension/gnome/popup.js:284
+#: extension/gnome/popup.js:283
 msgid "Tab Complete"
 msgstr "Tab Vervollständigen"
 
-#: extension/gnome/popup.js:286
+#: extension/gnome/popup.js:285
 msgid "Ctrl+↵ Show in folder"
 msgstr "Strg+↵ Im Ordner zeigen"
 
-#: extension/gnome/popup.js:287
+#: extension/gnome/popup.js:286
 msgid "Ctrl+C Copy"
 msgstr "Strg+C Kopieren"
 
-#: extension/gnome/popup.js:287
+#: extension/gnome/popup.js:286
 msgid "Esc Close"
 msgstr "Esc Schließen"
 
-#: extension/gnome/prefsUi.js:32
-msgid "Both"
-msgstr "Beides"
+#: extension/gnome/prefsCommon.js:38
+#, c-format
+msgid "Version %s"
+msgstr "Version %s"
 
-#: extension/gnome/prefsUi.js:33
-msgid "Popup only"
-msgstr "Nur Popup"
-
-#: extension/gnome/prefsUi.js:34
-msgid "GNOME search only"
-msgstr "Nur GNOME-Suche"
-
-#: extension/gnome/prefsUi.js:85
-msgid "Display"
-msgstr "Anzeige"
-
-#: extension/gnome/prefsUi.js:86
-msgid "The popup is the PowerToys-Run-style window. In the GNOME search, results appear directly in the Super search."
-msgstr "Das Popup ist das Fenster im Stil von PowerToys Run. In der GNOME-Suche erscheinen die Ergebnisse direkt in der Super-Suche."
-
-#: extension/gnome/prefsUi.js:90
+#: extension/gnome/prefsCommon.js:64
 msgid "System language"
 msgstr "Systemsprache"
 
-#: extension/gnome/prefsUi.js:92
+#: extension/gnome/prefsCommon.js:68 extension/gnome/prefsCommon.js:84
 msgid "Language"
 msgstr "Sprache"
 
-#: extension/gnome/prefsUi.js:93
-msgid "Of the results and hints; applies to this window when reopened. Searching always works in English and German."
-msgstr "Für Ergebnisse und Hinweise; gilt für dieses Fenster nach erneutem Öffnen. Gesucht werden kann immer auf Deutsch und Englisch."
+#: extension/gnome/prefsCommon.js:69
+msgid "Applies to the extension immediately and to this window when it is reopened"
+msgstr "Gilt für die Extension sofort und für dieses Fenster beim nächsten Öffnen"
 
-#: extension/gnome/prefsUi.js:95
+#: extension/gnome/prefsUi.js:33
+msgid "Both"
+msgstr "Beides"
+
+#: extension/gnome/prefsUi.js:34
+msgid "Popup only"
+msgstr "Nur Popup"
+
+#: extension/gnome/prefsUi.js:35
+msgid "GNOME search only"
+msgstr "Nur GNOME-Suche"
+
+#: extension/gnome/prefsUi.js:59
+msgid "General"
+msgstr "Allgemein"
+
+#: extension/gnome/prefsUi.js:67
+msgid "The language of the results and hints. Searching always works in English and German."
+msgstr "Die Sprache der Ergebnisse und Hinweise. Gesucht werden kann immer auf Englisch und Deutsch."
+
+#: extension/gnome/prefsUi.js:86
+msgid "Display"
+msgstr "Anzeige"
+
+#: extension/gnome/prefsUi.js:87
+msgid "The popup is the PowerToys-Run-style window. In the GNOME search, results appear directly in the Super search."
+msgstr "Das Popup ist das Fenster im Stil von PowerToys Run. In der GNOME-Suche erscheinen die Ergebnisse direkt in der Super-Suche."
+
+#: extension/gnome/prefsUi.js:91
 msgid "Show Quick Run in"
 msgstr "Quick Run anzeigen in"
 
-#: extension/gnome/prefsUi.js:98
+#: extension/gnome/prefsUi.js:94
 msgid "Popup shortcut (e.g. <Alt>space, <Super>r)"
 msgstr "Tastenkürzel für das Popup (z. B. <Alt>space, <Super>r)"
 
-#: extension/gnome/prefsUi.js:114
+#: extension/gnome/prefsUi.js:110
 msgid "About Alt+Space"
 msgstr "Hinweis zu Alt+Leertaste"
 
-#: extension/gnome/prefsUi.js:115
+#: extension/gnome/prefsUi.js:111
 msgid "GNOME uses Alt+Space for the window menu. While the popup is active, that binding is removed temporarily and restored when Quick Run is disabled."
 msgstr "GNOME nutzt Alt+Leertaste fürs Fenstermenü. Solange das Popup aktiv ist, wird diese Belegung vorübergehend entfernt und beim Deaktivieren von Quick Run wiederhergestellt."
 
-#: extension/gnome/prefsUi.js:123
+#: extension/gnome/prefsUi.js:119
 msgid "Features"
 msgstr "Funktionen"
 
-#: extension/gnome/prefsUi.js:130
+#: extension/gnome/prefsUi.js:126
 msgid "Calculator & equations"
 msgstr "Rechner & Gleichungen"
 
-#: extension/gnome/prefsUi.js:132
+#: extension/gnome/prefsUi.js:128
 msgid "Unit conversion"
 msgstr "Einheiten umrechnen"
 
-#: extension/gnome/prefsUi.js:134
+#: extension/gnome/prefsUi.js:130
 msgid "“b64 text” encodes, “b64d …” decodes, Base64 strings are detected automatically"
 msgstr "„b64 Text“ kodiert, „b64d …“ dekodiert, Base64-Zeichenketten werden automatisch erkannt"
 
-#: extension/gnome/prefsUi.js:136
+#: extension/gnome/prefsUi.js:132
 msgid "“:fire” or “:feuer” finds 🔥, “:” alone shows recently used ones. Names in English and German"
 msgstr "„:feuer“ oder „:fire“ findet 🔥, „:“ allein zeigt die zuletzt benutzten. Namen auf Deutsch und Englisch"
 
-#: extension/gnome/prefsUi.js:137
+#: extension/gnome/prefsUi.js:133
 msgid "Insert emoji directly"
 msgstr "Emoji direkt einfügen"
 
-#: extension/gnome/prefsUi.js:138
+#: extension/gnome/prefsUi.js:134
 msgid "Pastes into the window you were typing in instead of only copying (Ctrl+V, or Ctrl+Shift+V in terminals)"
 msgstr "Fügt es in das Fenster ein, in dem du gerade getippt hast, statt es nur zu kopieren (Strg+V, in Terminals Strg+Umschalt+V)"
 
-#: extension/gnome/prefsUi.js:141
+#: extension/gnome/prefsUi.js:137
 msgid "Music control & Spotify"
 msgstr "Musiksteuerung & Spotify"
 
-#: extension/gnome/prefsUi.js:142
+#: extension/gnome/prefsUi.js:138
 msgid "“play”, “pause”, “next”/“weiter”, “musik” control running players; “sp …” searches Spotify"
 msgstr "„play“, „pause“, „weiter“/„next“, „musik“ steuern laufende Player; „sp …“ sucht in Spotify"
 
-#: extension/gnome/prefsUi.js:143
+#: extension/gnome/prefsUi.js:139
 msgid "Apps"
 msgstr "Apps"
 
-#: extension/gnome/prefsUi.js:143
+#: extension/gnome/prefsUi.js:139
 msgid "Names and keywords in English and German"
 msgstr "Namen und Schlüsselwörter auf Deutsch und Englisch"
 
-#: extension/gnome/prefsUi.js:144
+#: extension/gnome/prefsUi.js:140
 msgid "Separate app section in the GNOME search"
 msgstr "Eigener App-Abschnitt in der GNOME-Suche"
 
-#: extension/gnome/prefsUi.js:145
+#: extension/gnome/prefsUi.js:141
 msgid "Only used when “Bilingual GNOME app search” is off"
 msgstr "Nur aktiv, wenn „Zweisprachige GNOME-App-Suche“ aus ist"
 
-#: extension/gnome/prefsUi.js:148
+#: extension/gnome/prefsUi.js:144
 msgid "Lock, suspend, log out, restart, power off (e.g. “shutdown” or “ausschalten”)"
 msgstr "Sperren, Bereitschaft, Abmelden, Neustart, Ausschalten (z. B. „shutdown“ oder „ausschalten“)"
 
-#: extension/gnome/prefsUi.js:149
+#: extension/gnome/prefsUi.js:145
 msgid "System commands in the GNOME search too"
 msgstr "Systembefehle auch in der GNOME-Suche"
 
-#: extension/gnome/prefsUi.js:150
+#: extension/gnome/prefsUi.js:146
 msgid "GNOME only knows the words of the system language"
 msgstr "GNOME selbst kennt nur die Begriffe der Systemsprache"
 
-#: extension/gnome/prefsUi.js:152
+#: extension/gnome/prefsUi.js:148
 msgid "Shell commands"
 msgstr "Shell-Befehle"
 
-#: extension/gnome/prefsUi.js:152
+#: extension/gnome/prefsUi.js:148
 msgid "With prefix, e.g. “> htop”"
 msgstr "Mit Präfix, z. B. „> htop“"
 
-#: extension/gnome/prefsUi.js:153
+#: extension/gnome/prefsUi.js:149
 msgid "Web search & URLs"
 msgstr "Websuche & URLs"
 
-#: extension/gnome/prefsUi.js:154
+#: extension/gnome/prefsUi.js:150
 msgid "With prefix, e.g. “? gnome extensions”, or an address like github.com"
 msgstr "Mit Präfix, z. B. „? gnome extensions“, oder eine Adresse wie github.com"
 
-#: extension/gnome/prefsUi.js:155
+#: extension/gnome/prefsUi.js:151
 msgid "Web search as the last popup suggestion"
 msgstr "Websuche als letzter Vorschlag im Popup"
 
-#: extension/gnome/prefsUi.js:155
+#: extension/gnome/prefsUi.js:151
 msgid "For every input"
 msgstr "Für jede Eingabe"
 
-#: extension/gnome/prefsUi.js:157
+#: extension/gnome/prefsUi.js:153
 msgid "Literal search"
 msgstr "Wörtliche Suche"
 
-#: extension/gnome/prefsUi.js:158
+#: extension/gnome/prefsUi.js:154
 msgid "Put text in \"double quotes\" to search for it literally: no calculator, conversion or detection, apps only by exact name, exact-phrase web search."
 msgstr "Text in \"doppelte Anführungszeichen\" setzen, um wörtlich danach zu suchen: kein Rechner, keine Umrechnung oder Erkennung, Apps nur nach exaktem Namen, Websuche nach exakter Wortfolge."
 
-#: extension/gnome/prefsUi.js:167 extension/gnome/searchProvider.js:68
+#: extension/gnome/prefsUi.js:163 extension/gnome/searchProvider.js:69
 msgid "Files & folders"
 msgstr "Dateien & Ordner"
 
-#: extension/gnome/prefsUi.js:168
+#: extension/gnome/prefsUi.js:164
 msgid "Uses the GNOME search index (LocalSearch), the same one Files uses. “file …”/“datei …” finds files, “folder …”/“ordner …” folders, “~/” or “/” browses a path (Tab completes, Ctrl+Enter shows the item in its folder)."
 msgstr "Nutzt den GNOME-Suchindex (LocalSearch), denselben wie die Dateien-App. „datei …“/„file …“ findet Dateien, „ordner …“/„folder …“ Ordner, „~/“ oder „/“ durchsucht einen Pfad (Tab vervollständigt, Strg+Enter zeigt das Element im Ordner)."
 
-#: extension/gnome/prefsUi.js:178
+#: extension/gnome/prefsUi.js:174
 msgid "File and folder search"
 msgstr "Datei- und Ordnersuche"
 
-#: extension/gnome/prefsUi.js:180
+#: extension/gnome/prefsUi.js:176
 msgid "Without prefix in the popup"
 msgstr "Ohne Präfix im Popup"
 
-#: extension/gnome/prefsUi.js:181
+#: extension/gnome/prefsUi.js:177
 msgid "Matching files and folders appear below apps for every input"
 msgstr "Passende Dateien und Ordner erscheinen bei jeder Eingabe unter den Apps"
 
-#: extension/gnome/prefsUi.js:182
+#: extension/gnome/prefsUi.js:178
 msgid "Without prefix in the GNOME search"
 msgstr "Ohne Präfix in der GNOME-Suche"
 
-#: extension/gnome/prefsUi.js:183
+#: extension/gnome/prefsUi.js:179
 msgid "Prefix and path search always work there"
 msgstr "Präfix- und Pfadsuche funktionieren dort immer"
 
-#: extension/gnome/prefsUi.js:184
+#: extension/gnome/prefsUi.js:180
 msgid "Include hidden and technical folders"
 msgstr "Versteckte und technische Ordner einbeziehen"
 
-#: extension/gnome/prefsUi.js:185
+#: extension/gnome/prefsUi.js:181
 msgid "Dot folders, snap data, node_modules, caches"
 msgstr "Punkt-Ordner, Snap-Daten, node_modules, Caches"
 
-#: extension/gnome/prefsUi.js:193
+#: extension/gnome/prefsUi.js:189
 msgid "GNOME’s own search results"
 msgstr "GNOMEs eigene Suchergebnisse"
 
-#: extension/gnome/prefsUi.js:194
+#: extension/gnome/prefsUi.js:190
 msgid "Switch off what Quick Run already covers. GNOME’s search providers are system settings (the same as Settings → Search) and stay as set after Quick Run is disabled; results of other extensions are only hidden while Quick Run runs."
 msgstr "Schalte ab, was Quick Run schon abdeckt. GNOMEs Suchanbieter sind Systemeinstellungen (wie unter Einstellungen → Suche) und bleiben so, auch wenn Quick Run deaktiviert wird; Ergebnisse anderer Extensions werden nur ausgeblendet, solange Quick Run läuft."
 
-#: extension/gnome/prefsUi.js:200
+#: extension/gnome/prefsUi.js:196
 msgid "Bilingual GNOME app search"
 msgstr "Zweisprachige GNOME-App-Suche"
 
-#: extension/gnome/prefsUi.js:201
+#: extension/gnome/prefsUi.js:197
 msgid "GNOME’s app grid also finds apps by their English and German names (e.g. “einstellungen” and “settings”). GNOME’s own system actions are replaced by Quick Run’s bilingual ones."
 msgstr "GNOMEs App-Raster findet Apps auch über ihre deutschen und englischen Namen (z. B. „einstellungen“ und „settings“). GNOMEs eigene Systemaktionen werden durch die zweisprachigen von Quick Run ersetzt."
 
-#: extension/gnome/prefsUi.js:219
+#: extension/gnome/prefsUi.js:215
 msgid "Search results of this extension"
 msgstr "Suchergebnisse dieser Extension"
 
-#: extension/gnome/prefsUi.js:220
+#: extension/gnome/prefsUi.js:216
 msgid "Search results of this extension (extension currently not running)"
 msgstr "Suchergebnisse dieser Extension (Extension läuft gerade nicht)"
 
-#: extension/gnome/prefsUi.js:259
+#: extension/gnome/prefsUi.js:255
 msgid "External search providers"
 msgstr "Externe Suchanbieter"
 
-#: extension/gnome/prefsUi.js:260
+#: extension/gnome/prefsUi.js:256
 msgid "GNOME’s master switch for all providers above (not the app results)"
 msgstr "Hauptschalter von GNOME für alle Anbieter oben (nicht die App-Ergebnisse)"
 
-#: extension/gnome/prefsUi.js:272
+#: extension/gnome/prefsUi.js:268
 msgid "Quick Run calculates too"
 msgstr "Quick Run rechnet auch"
 
-#: extension/gnome/prefsUi.js:273
+#: extension/gnome/prefsUi.js:269
 msgid "Quick Run finds files and folders too"
 msgstr "Quick Run findet auch Dateien und Ordner"
 
-#: extension/gnome/prefsUi.js:312
+#: extension/gnome/prefsUi.js:308
 msgid "Details"
 msgstr "Details"
 
-#: extension/gnome/prefsUi.js:315
+#: extension/gnome/prefsUi.js:311
 msgid "Search engine"
 msgstr "Suchmaschine"
 
-#: extension/gnome/prefsUi.js:316
+#: extension/gnome/prefsUi.js:312
 msgid "Custom URL"
 msgstr "Eigene URL"
 
-#: extension/gnome/prefsUi.js:318
+#: extension/gnome/prefsUi.js:314
 #, c-format
 msgid "Search URL (%s = search term)"
 msgstr "Such-URL (%s = Suchbegriff)"
 
-#: extension/gnome/prefsUi.js:346
+#: extension/gnome/prefsUi.js:342
 msgid "Prefix for shell commands"
 msgstr "Präfix für Shell-Befehle"
 
-#: extension/gnome/prefsUi.js:347
+#: extension/gnome/prefsUi.js:343
 msgid "Prefix for web search"
 msgstr "Präfix für Websuche"
 
-#: extension/gnome/prefsUi.js:348
+#: extension/gnome/prefsUi.js:344
 msgid "Prefix for emoji search"
 msgstr "Präfix für die Emoji-Suche"
 
-#: extension/gnome/prefsUi.js:349
+#: extension/gnome/prefsUi.js:345
 msgid "Terminal (empty = automatic, e.g. ptyxis, kgx, kitty)"
 msgstr "Terminal (leer = automatisch, z. B. ptyxis, kgx, kitty)"
 
-#: extension/gnome/settingsButton.js:19
+#: extension/gnome/settingsButton.js:21
 msgid "Settings"
 msgstr "Einstellungen"

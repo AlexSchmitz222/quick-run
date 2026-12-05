@@ -10,7 +10,7 @@ import GLib from 'gi://GLib';
 import {buildPreferences} from '../../extension/gnome/prefsUi.js';
 
 // The only project-specific line: titles of pages and groups, in English
-const EXPECTED = 'Quick Run|Display|Features|Files & folders|GNOME’s own search results|Details';
+const EXPECTED = 'General|Display|Features|Files & folders|GNOME’s own search results|Details|Language';
 
 const path = GLib.build_filenamev([GLib.get_current_dir(), 'extension']);
 const [, bytes] = GLib.file_get_contents(GLib.build_filenamev([path, 'metadata.json']));

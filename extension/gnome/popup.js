@@ -14,6 +14,7 @@ import {ensureActorVisibleInScrollView} from 'resource:///org/gnome/shell/misc/a
 
 import {_} from '../core/i18n.js';
 import {headerRow} from './settingsButton.js';
+import {icon as namedIcon} from './icons.js';
 
 const MAX_RESULTS = 9;
 const MAX_HELP_RESULTS = 20;
@@ -39,7 +40,7 @@ class ResultRow extends St.Button {
                 y_align: Clutter.ActorAlign.CENTER,
             })
             : new St.Icon({
-                ...(typeof result.icon === 'string' ? {icon_name: result.icon} : {gicon: result.icon}),
+                gicon: typeof result.icon === 'string' ? namedIcon(result.icon) : result.icon,
                 style_class: 'quick-run-row-icon',
                 icon_size: 28,
                 y_align: Clutter.ActorAlign.CENTER,
@@ -110,7 +111,7 @@ export class QuickRunPopup {
             style_class: 'quick-run-entry',
             can_focus: true,
             x_expand: true,
-            primary_icon: new St.Icon({icon_name: 'edit-find-symbolic', style_class: 'quick-run-entry-icon'}),
+            primary_icon: new St.Icon({gicon: namedIcon('edit-find-symbolic'), style_class: 'quick-run-entry-icon'}),
         });
         // name and settings button above the search box
         this._panel.add_child(headerRow('quick-run', 'Quick Run', () => {

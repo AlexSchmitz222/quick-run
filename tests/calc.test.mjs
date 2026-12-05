@@ -2,10 +2,11 @@
 //
 // Calculator, equations, units, Base64 and translations (node --test).
 
+import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {join} from 'node:path';
 
-import {calculate, convertBase} from '../extension/core/calc.js';
+import {calculate, CalcError, convertBase} from '../extension/core/calc.js';
 import {convertUnits} from '../extension/core/units.js';
 import {base64Query, encodeBase64, decodeBase64} from '../extension/core/codec.js';
 import {setTranslator, catalogTranslator, parseMo} from '../extension/core/i18n.js';
@@ -70,6 +71,12 @@ test('German (compiled catalog)', {skip: !readBytes(MO) && 'run tools/build.sh f
     check('Detail übersetzt', convertUnits('5 km in m').detail, '5 km = 5000 m  ·  Länge');
     setTranslator();
     done();
+});
+
+test('two numbers in a row are an error, not a product', () => {
+    for (const q of ['1.000.000', '2 3', '2.000 + 1.000.000'])
+        assert.throws(() => calculate(q), CalcError, q);
+    assert.equal(calculate('3(4+1)').value, 15);
 });
 
 test('Base64', () => {

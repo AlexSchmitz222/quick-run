@@ -242,7 +242,10 @@ class Parser {
                 this.next();
                 node = {t: 'bin', op: tok.value, a: node, b: this.unary()};
             } else if (this.startsOperand(tok)) {
-                // implicit multiplication: 2x, 3(4+1), 2pi, (a)(b)
+                // implicit multiplication: 2x, 3(4+1), 2pi, (a)(b) – but never between two
+                // numbers: "1.000.000" or "2 3" would silently be a product
+                if (tok.type === 'num')
+                    throw new CalcError(_('Two numbers in a row – an operator is missing'));
                 node = {t: 'bin', op: '*', a: node, b: this.pow()};
             } else {
                 return node;

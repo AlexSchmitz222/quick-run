@@ -87,7 +87,7 @@ test('shell command opens a terminal found on PATH', () => {
     const [[name, argv]] = p.calls;
     assert.equal(name, 'spawn');
     assert.deepEqual(argv.slice(0, 4), ['kgx', '--', 'bash', '-c']);
-    assert.match(argv[4], /^htop; /);
+    assert.match(argv[4], /^htop\n/);
 });
 
 test('web search shows the host of the configured engine', () => {

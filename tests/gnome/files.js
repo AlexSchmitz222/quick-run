@@ -31,7 +31,8 @@ if (tiny) {
     const docs = GLib.path_get_dirname(repo);
     const docRows = parseSparqlOutput(new TextDecoder().decode(GLib.spawn_sync(null, [tiny, 'query', '--dbus-service',
         'org.freedesktop.LocalSearch3', buildSparql(GLib.path_get_basename(docs), 'folders')], null, 0, null)[1]));
-    check('Index: plain folder found', docRows.some(x => uriToPath(x.uri) === docs && x.isDir), true);
+    // What LocalSearch indexes depends on the machine: only reported, not checked.
+    print(`info Index: plain folder listed → ${docRows.some(x => uriToPath(x.uri) === docs && x.isDir)}`);
     // Whether LocalSearch lists the repository folder itself depends on its version and
     // index state; files.js finds git repositories with its own shallow search either way.
     // So this is only reported, not checked.

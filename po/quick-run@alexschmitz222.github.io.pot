@@ -26,7 +26,7 @@ msgstr ""
 msgid "Unexpected character “%s”"
 msgstr ""
 
-#: extension/core/calc.js:207 extension/core/calc.js:320
+#: extension/core/calc.js:207 extension/core/calc.js:323
 #, c-format
 msgid "“%s” expected"
 msgstr ""
@@ -35,60 +35,64 @@ msgstr ""
 msgid "Unexpected input after the expression"
 msgstr ""
 
-#: extension/core/calc.js:286
+#: extension/core/calc.js:248
+msgid "Two numbers in a row – an operator is missing"
+msgstr ""
+
+#: extension/core/calc.js:289
 msgid "Incomplete expression"
 msgstr ""
 
-#: extension/core/calc.js:325
+#: extension/core/calc.js:328
 #, c-format
 msgid "Unexpected “%s”"
 msgstr ""
 
-#: extension/core/calc.js:341
+#: extension/core/calc.js:344
 #, c-format
 msgid "Unknown variable “%s”"
 msgstr ""
 
-#: extension/core/calc.js:374
+#: extension/core/calc.js:377
 msgid "Internal error"
 msgstr ""
 
-#: extension/core/calc.js:505
+#: extension/core/calc.js:508
 msgid "undefined"
 msgstr ""
 
-#: extension/core/calc.js:538
+#: extension/core/calc.js:541
 msgid "Only one “=” allowed"
 msgstr ""
 
-#: extension/core/calc.js:548
+#: extension/core/calc.js:551
 msgid "true"
 msgstr ""
 
-#: extension/core/calc.js:548
+#: extension/core/calc.js:551
 msgid "false"
 msgstr ""
 
-#: extension/core/calc.js:551
+#: extension/core/calc.js:554
 #, c-format
 msgid "More than one unknown (%s)"
 msgstr ""
 
-#: extension/core/calc.js:557
+#: extension/core/calc.js:560
 #, c-format
 msgid "True for every %s"
 msgstr ""
 
-#: extension/core/calc.js:559
+#: extension/core/calc.js:562
 msgid "No real solution"
 msgstr ""
 
-#: extension/core/calc.js:569
+#: extension/core/calc.js:572
 #, c-format
 msgid "Unknown variable “%s” (an equation needs “=”)"
 msgstr ""
 
-#: extension/core/calc.js:597
+#: extension/core/calc.js:600
 msgid "Only whole numbers can be converted"
 msgstr ""
 
@@ -423,20 +427,20 @@ msgstr ""
 msgid "Esc Close"
 msgstr ""
 
-#: extension/gnome/prefsCommon.js:38
+#: extension/gnome/prefsCommon.js:40
 #, c-format
 msgid "Version %s"
 msgstr ""
 
-#: extension/gnome/prefsCommon.js:64
+#: extension/gnome/prefsCommon.js:66
 msgid "System language"
 msgstr ""
 
-#: extension/gnome/prefsCommon.js:68 extension/gnome/prefsCommon.js:84
+#: extension/gnome/prefsCommon.js:74 extension/gnome/prefsCommon.js:94
 msgid "Language"
 msgstr ""
 
-#: extension/gnome/prefsCommon.js:69
+#: extension/gnome/prefsCommon.js:75
 msgid "Applies to the extension immediately and to this window when it is reopened"
 msgstr ""
 

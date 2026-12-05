@@ -171,7 +171,10 @@ export default class QuickRunExtension extends Extension {
         provider.getInitialResultSet = async (terms, cancellable) => {
             let ids = await original.call(provider, terms, cancellable);
             try {
-                if (this._settings.get_boolean('enable-system') && this._settings.get_boolean('system-in-search'))
+                // the engine lists its own system commands in the search when it replaces GNOME's
+                // app search (same condition as in engine.js), so GNOME's would show twice
+                if (this._settings.get_boolean('enable-system') &&
+                    (this._settings.get_boolean('system-in-search') || this._settings.get_boolean('hide-gnome-apps')))
                     ids = ids.filter(id => appSys.lookup_app(id));
                 ids = [...new Set([...ids, ...this._engine.appIds(terms.join(' '))])];
             } catch (e) {

@@ -542,7 +542,7 @@ export class Engine {
         }
         const prompt = _('[Press any key to close]').replace(/"/g, '\\"');
         const keep = `echo; read -n 1 -s -r -p "${prompt}"`;
-        return [term, ...pre, 'bash', '-c', `${cmd}; ${keep}`];
+        return [term, ...pre, 'bash', '-c', `${cmd}\n${keep}`];
     }
 
     _shellResults(cmd) {

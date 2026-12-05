@@ -25,7 +25,7 @@ msgstr "Emoji mit Quick Run suchen"
 msgid "Unexpected character “%s”"
 msgstr "Unerwartetes Zeichen „%s“"
 
-#: extension/core/calc.js:207 extension/core/calc.js:320
+#: extension/core/calc.js:207 extension/core/calc.js:323
 #, c-format
 msgid "“%s” expected"
 msgstr "„%s“ erwartet"
@@ -34,60 +34,64 @@ msgstr "„%s“ erwartet"
 msgid "Unexpected input after the expression"
 msgstr "Unerwartete Eingabe nach dem Ausdruck"
 
-#: extension/core/calc.js:286
+#: extension/core/calc.js:248
+msgid "Two numbers in a row – an operator is missing"
+msgstr "Zwei Zahlen hintereinander – es fehlt ein Operator"
+
+#: extension/core/calc.js:289
 msgid "Incomplete expression"
 msgstr "Ausdruck unvollständig"
 
-#: extension/core/calc.js:325
+#: extension/core/calc.js:328
 #, c-format
 msgid "Unexpected “%s”"
 msgstr "Unerwartetes „%s“"
 
-#: extension/core/calc.js:341
+#: extension/core/calc.js:344
 #, c-format
 msgid "Unknown variable “%s”"
 msgstr "Unbekannte Variable „%s“"
 
-#: extension/core/calc.js:374
+#: extension/core/calc.js:377
 msgid "Internal error"
 msgstr "Interner Fehler"
 
-#: extension/core/calc.js:505
+#: extension/core/calc.js:508
 msgid "undefined"
 msgstr "undefiniert"
 
-#: extension/core/calc.js:538
+#: extension/core/calc.js:541
 msgid "Only one “=” allowed"
 msgstr "Nur ein „=“ erlaubt"
 
-#: extension/core/calc.js:548
+#: extension/core/calc.js:551
 msgid "true"
 msgstr "wahr"
 
-#: extension/core/calc.js:548
+#: extension/core/calc.js:551
 msgid "false"
 msgstr "falsch"
 
-#: extension/core/calc.js:551
+#: extension/core/calc.js:554
 #, c-format
 msgid "More than one unknown (%s)"
 msgstr "Mehrere Unbekannte (%s)"
 
-#: extension/core/calc.js:557
+#: extension/core/calc.js:560
 #, c-format
 msgid "True for every %s"
 msgstr "Für alle %s erfüllt"
 
-#: extension/core/calc.js:559
+#: extension/core/calc.js:562
 msgid "No real solution"
 msgstr "Keine reelle Lösung"
 
-#: extension/core/calc.js:569
+#: extension/core/calc.js:572
 #, c-format
 msgid "Unknown variable “%s” (an equation needs “=”)"
 msgstr "Unbekannte Variable „%s“ (eine Gleichung braucht „=“)"
 
-#: extension/core/calc.js:597
+#: extension/core/calc.js:600
 msgid "Only whole numbers can be converted"
 msgstr "Nur ganze Zahlen umwandelbar"
 
@@ -422,20 +426,20 @@ msgstr "Strg+C Kopieren"
 msgid "Esc Close"
 msgstr "Esc Schließen"
 
-#: extension/gnome/prefsCommon.js:38
+#: extension/gnome/prefsCommon.js:40
 #, c-format
 msgid "Version %s"
 msgstr "Version %s"
 
-#: extension/gnome/prefsCommon.js:64
+#: extension/gnome/prefsCommon.js:66
 msgid "System language"
 msgstr "Systemsprache"
 
-#: extension/gnome/prefsCommon.js:68 extension/gnome/prefsCommon.js:84
+#: extension/gnome/prefsCommon.js:74 extension/gnome/prefsCommon.js:94
 msgid "Language"
 msgstr "Sprache"
 
-#: extension/gnome/prefsCommon.js:69
+#: extension/gnome/prefsCommon.js:75
 msgid "Applies to the extension immediately and to this window when it is reopened"
 msgstr "Gilt für die Extension sofort und für dieses Fenster beim nächsten Öffnen"
 

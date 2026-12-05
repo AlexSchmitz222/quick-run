@@ -311,11 +311,13 @@ export class GnomePlatform {
             argv.push('-type', 'f');
         for (const w of words)
             argv.push('-iname', `*${w.replace(/[*?[\]\\]/g, '\\$&')}*`);
-        argv.push('-printf', '%y\t%T@\t%p\n');
+        argv.push('-printf', '%y\t%T@\t%p\0');   // NUL: names may contain tabs and newlines
         const out = await run(argv, cancellable);
-        return out.split('\n').filter(Boolean).slice(0, 2000).map(line => {
-            const [type, mtime, path] = line.split('\t');
-            return {path, isDir: type === 'd', mtime: parseFloat(mtime) * 1000};
+        return out.split('\0').filter(Boolean).slice(0, 2000).map(line => {
+            const first = line.indexOf('\t');
+            const second = line.indexOf('\t', first + 1);
+            const path = line.slice(second + 1);   // everything after the second tab
+            return {path, isDir: line.slice(0, first) === 'd', mtime: parseFloat(line.slice(first + 1, second)) * 1000};
         });
     }
 

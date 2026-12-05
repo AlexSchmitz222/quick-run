@@ -33,6 +33,7 @@ export class EmojiStore {
         this._cache = GLib.build_filenamev([GLib.get_user_cache_dir(), 'quick-run', `emoji-v${CACHE_VERSION}.json`]);
         this._index = null;
         this._pending = null;
+        this._failedFor = null;   // dictionaries a build failed for: not tried again on every key
     }
 
     /** The index if already loaded, else null (and loading starts). */
@@ -56,9 +57,13 @@ export class EmojiStore {
         if (dictSources().length === 0)
             return null;
         let data = readJson(this._cache);
+        const sources = JSON.stringify(dictSources());
         if (!isCurrent(data)) {
+            if (this._failedFor === sources)
+                return null;
             await this._build();
             data = readJson(this._cache);
+            this._failedFor = isCurrent(data) ? null : sources;
         }
         if (!isCurrent(data))
             return null;

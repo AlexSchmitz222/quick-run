@@ -20,78 +20,83 @@ msgstr "Shell-Befehl mit Quick Run ausführen"
 msgid "Search emoji with Quick Run"
 msgstr "Emoji mit Quick Run suchen"
 
-#: extension/core/calc.js:175
+#: extension/core/calc.js:180
 #, c-format
 msgid "Unexpected character “%s”"
 msgstr "Unerwartetes Zeichen „%s“"
 
-#: extension/core/calc.js:207 extension/core/calc.js:323
+#: extension/core/calc.js:212 extension/core/calc.js:328
 #, c-format
 msgid "“%s” expected"
 msgstr "„%s“ erwartet"
 
-#: extension/core/calc.js:214
+#: extension/core/calc.js:219
 msgid "Unexpected input after the expression"
 msgstr "Unerwartete Eingabe nach dem Ausdruck"
 
-#: extension/core/calc.js:248
+#: extension/core/calc.js:253
 msgid "Two numbers in a row – an operator is missing"
 msgstr "Zwei Zahlen hintereinander – es fehlt ein Operator"
 
-#: extension/core/calc.js:289
+#: extension/core/calc.js:294
 msgid "Incomplete expression"
 msgstr "Ausdruck unvollständig"
 
-#: extension/core/calc.js:328
+#: extension/core/calc.js:333
 #, c-format
 msgid "Unexpected “%s”"
 msgstr "Unerwartetes „%s“"
 
-#: extension/core/calc.js:344
+#: extension/core/calc.js:349
 #, c-format
 msgid "Unknown variable “%s”"
 msgstr "Unbekannte Variable „%s“"
 
-#: extension/core/calc.js:377
+#: extension/core/calc.js:362
+#, c-format
+msgid "“%s” takes %d argument(s)"
+msgstr "„%s“ nimmt %d Argument(e)"
+
+#: extension/core/calc.js:384
 msgid "Internal error"
 msgstr "Interner Fehler"
 
-#: extension/core/calc.js:508
+#: extension/core/calc.js:515
 msgid "undefined"
 msgstr "undefiniert"
 
-#: extension/core/calc.js:541
+#: extension/core/calc.js:548
 msgid "Only one “=” allowed"
 msgstr "Nur ein „=“ erlaubt"
 
-#: extension/core/calc.js:551
+#: extension/core/calc.js:558
 msgid "true"
 msgstr "wahr"
 
-#: extension/core/calc.js:551
+#: extension/core/calc.js:558
 msgid "false"
 msgstr "falsch"
 
-#: extension/core/calc.js:554
+#: extension/core/calc.js:561
 #, c-format
 msgid "More than one unknown (%s)"
 msgstr "Mehrere Unbekannte (%s)"
 
-#: extension/core/calc.js:560
+#: extension/core/calc.js:567
 #, c-format
 msgid "True for every %s"
 msgstr "Für alle %s erfüllt"
 
-#: extension/core/calc.js:562
+#: extension/core/calc.js:569
 msgid "No real solution"
 msgstr "Keine reelle Lösung"
 
-#: extension/core/calc.js:572
+#: extension/core/calc.js:579
 #, c-format
 msgid "Unknown variable “%s” (an equation needs “=”)"
 msgstr "Unbekannte Variable „%s“ (eine Gleichung braucht „=“)"
 
-#: extension/core/calc.js:600
+#: extension/core/calc.js:607
 msgid "Only whole numbers can be converted"
 msgstr "Nur ganze Zahlen umwandelbar"
 

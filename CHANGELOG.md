@@ -4,6 +4,22 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.3.3] - 2026-12-05
+
+### Fixed
+
+- Numbers: `1.000,5 kg in g` and `1,000.5 m in km` read thousands separators correctly (the
+  unit converter only looked at the first separator).
+- Functions take their arguments by count: `sqrt(2,25)` is 1,5 (German decimal comma),
+  `sin(1,5)` too, and too many arguments are an error instead of being dropped. Names like
+  `constructor(5)` are no longer looked up on the object prototype.
+- Units: a mixed-case guess starting with m/M (`mJ`, `Mb`, `mPa`) is no longer taken for the
+  mega unit.
+- Changing the language updates the "Files & folders" header in the overview at once.
+- File search no longer breaks on names with a tab or newline.
+- When the emoji cache cannot be built, it is not tried again on every key press.
+- The emoji test prints English.
+
 ## [2.3.2] - 2026-12-05
 
 ### Fixed

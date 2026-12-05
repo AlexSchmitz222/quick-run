@@ -37,8 +37,14 @@ export default class QuickRunExtension extends Extension {
             this._settings.connect('changed::mode', () => this._apply()),
             this._settings.connect('changed::hide-gnome-apps', () => this._apply()),
             this._settings.connect('changed::hidden-providers', () => this._applyHiddenProviders()),
-            this._settings.connect('changed::language',
-                () => applyLanguage(this, this._settings.get_string('language'))),
+            this._settings.connect('changed::language', () => {
+                applyLanguage(this, this._settings.get_string('language'));
+                // GNOME reads the section headers once, when it builds the providers
+                if (this._providers) {
+                    this._removeProvider();
+                    this._addProvider();
+                }
+            }),
             this._settings.connect('changed::popup-shortcut', () => {
                 this._unbindKey();
                 this._apply();

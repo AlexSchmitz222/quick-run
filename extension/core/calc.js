@@ -73,6 +73,9 @@ const FUNCTIONS = {
     deg: x => x * 180 / Math.PI, rad: x => x * Math.PI / 180,
 };
 
+/** How many arguments a function takes at most (min and max take any number). */
+const maxArgs = name => (name === 'min' || name === 'max' ? Infinity : FUNCTIONS[name].length);
+
 const FUNC_NAMES = Object.keys(FUNCTIONS).sort((a, b) => b.length - a.length);
 const CONST_NAMES = Object.keys(CONSTANTS).sort((a, b) => b.length - a.length);
 
@@ -109,9 +112,11 @@ function tokenize(src) {
         m = /^(\d+(?:[.,]\d+)?|[.,]\d+)(?:e[+-]?\d+)?/i.exec(src.slice(i));
         if (m && /[\d.]/.test(ch)) {
             let s = m[0];
-            const inCall = parenIsCall.length && parenIsCall[parenIsCall.length - 1];
-            if (s.includes(',') && inCall) {
-                // Inside f(a,b): treat ',' as separator; only take the part before it.
+            const call = parenIsCall.length ? parenIsCall[parenIsCall.length - 1] : false;
+            if (s.includes(',') && call && maxArgs(call) > 1) {
+                // Inside f(a,b) of a function with several arguments: ',' separates them. With
+                // one argument, sqrt(2,25) is a German decimal comma.
+                // Only take the part before it.
                 s = s.slice(0, s.indexOf(','));
             }
             // Thousands separators like 1.000.000 are not supported; keep it simple.
@@ -132,8 +137,8 @@ function tokenize(src) {
                 i += 3;
                 continue;
             }
-            const fn = FUNCTIONS[lower] ? lower : FUNC_NAMES.find(exactOrPrefix);
-            const cn = CONSTANTS[lower] !== undefined ? lower : CONST_NAMES.find(exactOrPrefix);
+            const fn = Object.hasOwn(FUNCTIONS, lower) ? lower : FUNC_NAMES.find(exactOrPrefix);
+            const cn = Object.hasOwn(CONSTANTS, lower) ? lower : CONST_NAMES.find(exactOrPrefix);
             if (fn && (!cn || fn.length >= cn.length)) {
                 push('func', fn);
                 i += fn.length;
@@ -149,7 +154,7 @@ function tokenize(src) {
 
         if (ch === '(') {
             const prev = tokens[tokens.length - 1];
-            parenIsCall.push(prev?.type === 'func');
+            parenIsCall.push(prev?.type === 'func' ? prev.value : false);
             push('(', ch);
         } else if (ch === ')') {
             parenIsCall.pop();
@@ -339,7 +344,7 @@ function evaluate(node, env) {
     case 'var':
         if (env && node.n in env)
             return env[node.n];
-        if (node.n in CONSTANTS)
+        if (Object.hasOwn(CONSTANTS, node.n))
             return CONSTANTS[node.n];
         throw new CalcError(format(_('Unknown variable “%s”'), node.n));
     case 'neg':
@@ -353,6 +358,8 @@ function evaluate(node, env) {
         return a * Math.PI / 180; // °
     }
     case 'call':
+        if (node.args.length > maxArgs(node.f))
+            throw new CalcError(format(_('“%s” takes %d argument(s)'), node.f, maxArgs(node.f)));
         return FUNCTIONS[node.f](...node.args.map(a => evaluate(a, env)));
     case 'bin': {
         const a = evaluate(node.a, env);

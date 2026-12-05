@@ -107,3 +107,18 @@ test('English (source strings)', () => {
     check('1 hour to minutes', u('1 hour to minutes'), '60 minutes');
     done();
 });
+
+test('function arguments', () => {
+    assert.equal(calculate('sqrt(2,25)').value, 1.5);
+    assert.equal(calculate('max(1,2,3)').value, 3);
+    assert.equal(calculate('log(100,10)').value, 2);
+    assert.throws(() => calculate('sqrt(2,3,4)'), CalcError);
+});
+
+test('units: thousands separators, ambiguous case', () => {
+    assert.equal(convertUnits('1.000,5 kg in g').result, 1000500);
+    assert.equal(convertUnits('1,000.5 m in km').result, 1.0005);
+    assert.equal(convertUnits('1.000.000 g in kg').result, 1000);
+    assert.equal(convertUnits('100 Mb in MB'), null);
+    assert.equal(convertUnits('1 mJ in J'), null);
+});

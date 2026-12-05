@@ -21,78 +21,83 @@ msgstr ""
 msgid "Search emoji with Quick Run"
 msgstr ""
 
-#: extension/core/calc.js:175
+#: extension/core/calc.js:180
 #, c-format
 msgid "Unexpected character “%s”"
 msgstr ""
 
-#: extension/core/calc.js:207 extension/core/calc.js:323
+#: extension/core/calc.js:212 extension/core/calc.js:328
 #, c-format
 msgid "“%s” expected"
 msgstr ""
 
-#: extension/core/calc.js:214
+#: extension/core/calc.js:219
 msgid "Unexpected input after the expression"
 msgstr ""
 
-#: extension/core/calc.js:248
+#: extension/core/calc.js:253
 msgid "Two numbers in a row – an operator is missing"
 msgstr ""
 
-#: extension/core/calc.js:289
+#: extension/core/calc.js:294
 msgid "Incomplete expression"
 msgstr ""
 
-#: extension/core/calc.js:328
+#: extension/core/calc.js:333
 #, c-format
 msgid "Unexpected “%s”"
 msgstr ""
 
-#: extension/core/calc.js:344
+#: extension/core/calc.js:349
 #, c-format
 msgid "Unknown variable “%s”"
 msgstr ""
 
-#: extension/core/calc.js:377
+#: extension/core/calc.js:362
+#, c-format
+msgid "“%s” takes %d argument(s)"
+msgstr ""
+
+#: extension/core/calc.js:384
 msgid "Internal error"
 msgstr ""
 
-#: extension/core/calc.js:508
+#: extension/core/calc.js:515
 msgid "undefined"
 msgstr ""
 
-#: extension/core/calc.js:541
+#: extension/core/calc.js:548
 msgid "Only one “=” allowed"
 msgstr ""
 
-#: extension/core/calc.js:551
+#: extension/core/calc.js:558
 msgid "true"
 msgstr ""
 
-#: extension/core/calc.js:551
+#: extension/core/calc.js:558
 msgid "false"
 msgstr ""
 
-#: extension/core/calc.js:554
+#: extension/core/calc.js:561
 #, c-format
 msgid "More than one unknown (%s)"
 msgstr ""
 
-#: extension/core/calc.js:560
+#: extension/core/calc.js:567
 #, c-format
 msgid "True for every %s"
 msgstr ""
 
-#: extension/core/calc.js:562
+#: extension/core/calc.js:569
 msgid "No real solution"
 msgstr ""
 
-#: extension/core/calc.js:572
+#: extension/core/calc.js:579
 #, c-format
 msgid "Unknown variable “%s” (an equation needs “=”)"
 msgstr ""
 
-#: extension/core/calc.js:600
+#: extension/core/calc.js:607
 msgid "Only whole numbers can be converted"
 msgstr ""
 

@@ -171,17 +171,51 @@ function lookupUnit(raw) {
     if (TEMPERATURE[u] && (u.length > 1 || u === u.toUpperCase()))
         return {dim: TEMP_DIM, name: TEMP_LABEL[TEMPERATURE[u]], temp: TEMPERATURE[u]};
     const lower = u.toLowerCase();
-    for (const pass of [0, 1]) {
-        for (const [dim, def] of Object.entries(DIMENSIONS)) {
-            for (const [alias, factor] of Object.entries(def.units)) {
-                if (pass === 0 ? alias === u : alias.toLowerCase() === lower)
-                    return {dim, name: alias, factor};
-            }
+    for (const [dim, def] of Object.entries(DIMENSIONS)) {
+        for (const [alias, factor] of Object.entries(def.units)) {
+            if (alias === u)
+                return {dim, name: alias, factor};
         }
-        if (pass === 0 && TEMPERATURE[lower] && lower.length > 1)
-            return {dim: TEMP_DIM, name: TEMP_LABEL[TEMPERATURE[lower]], temp: TEMPERATURE[lower]};
     }
-    return null;
+    if (Object.hasOwn(TEMPERATURE, lower) && lower.length > 1)
+        return {dim: TEMP_DIM, name: TEMP_LABEL[TEMPERATURE[lower]], temp: TEMPERATURE[lower]};
+    // Different case: only if that is unambiguous – "mJ" is not "MJ", "Mb" is not "MB"
+    // (m/M is milli or mega, so a mixed-case guess starting with it is refused)
+    if (/^[mM]/.test(u) && u !== lower && u !== u.toUpperCase())
+        return null;
+    const found = [];
+    for (const [dim, def] of Object.entries(DIMENSIONS)) {
+        for (const [alias, factor] of Object.entries(def.units)) {
+            if (alias.toLowerCase() === lower)
+                found.push({dim, name: alias, factor});
+        }
+    }
+    const first = found[0];
+    return first && found.every(f => f.dim === first.dim && f.factor === first.factor) ? first : null;
+}
+
+/**
+ * "1.000,5", "1,000.5", "1.000.000", "3,5": the last separator is the decimal one when both
+ * kinds occur; one kind several times is a thousands separator; a single one is decimal.
+ * @returns {{value:number, comma:boolean}} comma: the decimal separator is a comma
+ */
+function parseNumber(text) {
+    const [, mantissa, exponent = ''] = /^(-?[\d.,]*)(e[+-]?\d+)?$/i.exec(text) ?? [];
+    if (mantissa === undefined)
+        return {value: NaN, comma: false};
+    const dot = mantissa.lastIndexOf('.');
+    const comma = mantissa.lastIndexOf(',');
+    let decimal = null;
+    if (dot >= 0 && comma >= 0)
+        decimal = dot > comma ? '.' : ',';
+    else if (dot >= 0 && mantissa.indexOf('.') === dot)
+        decimal = '.';
+    else if (comma >= 0 && mantissa.indexOf(',') === comma)
+        decimal = ',';
+    const digits = decimal
+        ? mantissa.split(decimal === '.' ? ',' : '.').join('').replace(decimal, '.')
+        : mantissa.replace(/[.,]/g, '');
+    return {value: parseFloat(digits + exponent), comma: decimal ? decimal === ',' : mantissa.includes('.')};
 }
 
 const QUERY = new RegExp(
@@ -198,8 +232,7 @@ export function convertUnits(input) {
     const m = QUERY.exec(input);
     if (!m)
         return null;
-    const decimalComma = m[1].includes(',');
-    const value = parseFloat(m[1].replace(',', '.'));
+    const {value, comma: decimalComma} = parseNumber(m[1]);
     if (!Number.isFinite(value))
         return null;
     const from = lookupUnit(m[2]);
